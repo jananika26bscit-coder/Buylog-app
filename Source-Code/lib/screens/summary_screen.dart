@@ -1,0 +1,104 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../providers/purchase_book_controller.dart';
+
+class SummaryScreen extends StatelessWidget {
+  const SummaryScreen({super.key, required this.controller});
+
+  final PurchaseBookController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Record Summary')),
+      body: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          return ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              _SummaryMetricCard(
+                icon: Icons.account_balance_wallet_outlined,
+                label: 'Total recorded spend',
+                value: '\$${controller.totalSpent.toStringAsFixed(2)}',
+                accentColor: colors.primary,
+              ),
+              const SizedBox(height: 12),
+              _SummaryMetricCard(
+                icon: Icons.receipt_long_outlined,
+                label: 'Purchase entries',
+                value: '${controller.totalEntries}',
+                accentColor: colors.secondary,
+              ),
+              const SizedBox(height: 12),
+              _SummaryMetricCard(
+                icon: Icons.inventory_2_outlined,
+                label: 'Total units purchased',
+                value: '${controller.totalItems}',
+                accentColor: colors.tertiary,
+              ),
+              const SizedBox(height: 12),
+              _SummaryMetricCard(
+                icon: Icons.trending_up_outlined,
+                label: 'Average entry value',
+                value: '\$${controller.averagePurchase.toStringAsFixed(2)}',
+                accentColor: colors.primary,
+              ),
+              const SizedBox(height: 20),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    'All entries are saved locally on this device using offline-first storage so your purchase record book is always available.',
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: colors.onSurfaceVariant),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _SummaryMetricCard extends StatelessWidget {
+  const _SummaryMetricCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.accentColor,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        leading: CircleAvatar(
+          backgroundColor: accentColor.withValues(alpha: 0.14),
+          foregroundColor: accentColor,
+          child: Icon(icon),
+        ),
+        title: Text(label, style: theme.textTheme.bodyMedium),
+        trailing: Text(
+          value,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+    );
+  }
+}
