@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [830632e] - 2026-12-31 14:24:20 IST
+
+- **Progression**: `9942621` --> `830632e`
+- **Old Commit Hash**: `9942621`
+- **New Commit Hash**: `830632e`
+- **Timestamp (IST)**: `2026-12-31 14:24:20 IST`
+- **Commit Message**: `feat(ledger): create BuyLog digital purchase record book`
+
+### Progression Summary
+Replaced the RainWater starter template with the BuyLog digital purchase record book shell and Material 3 light/dark theme.
+Added PurchaseRecord model with JSON serialization, SharedPreferences offline storage service, and PurchaseBookController state management.
+Implemented Home dashboard, Purchase Record Book ledger with delete confirmation, validated Add Purchase form with live total, and Summary metrics screen.
+Updated pubspec.yaml, web/index.html, and widget_test.dart for BuyLog; Flutter SDK is not installed on this machine so analyze/test were not run.
+
+### Keylogger Report
+The newest file in setup/keylogger/Windows/logs/ is 2026-12-31__14-10-24.log (2 bytes, effectively empty).
+An earlier session log, 2026-12-31__12-14-43.log (470 bytes, last modified 12:32:50 PM IST), precedes this commit.
+No live keystrokes matched the source changes in commit 830632e, and no log files were staged or fabricated.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
