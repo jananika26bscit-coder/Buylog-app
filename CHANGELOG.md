@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [213c2c7] - 2026-12-31 14:52:00 IST
+
+- **Progression**: `5f19a65` --> `213c2c7`
+- **Old Commit Hash**: `5f19a65`
+- **New Commit Hash**: `213c2c7`
+- **Timestamp (IST)**: `2026-12-31 14:52:00 IST`
+- **Commit Message**: `feat(validator): add purchase bill validity checker`
+
+### Progression Summary
+Added BillValidator to verify seller name, invoice number format, bill date validity, quantity/price sanity, tax/discount bounds, total arithmetic, and online order metadata.
+Built BillValidityScreen with manual input fields, optional pre-fill from saved PurchaseRecord entries, scored verdict banner, and per-check breakdown.
+Linked BillValidityScreen from PurchaseReceiptScreen and DashboardScreen.
+Added unit and widget tests for BillValidator and BillValidityScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [18f4abb] - 2026-12-31 14:49:29 IST
 
 - **Progression**: `2827e42` --> `18f4abb`
