@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [1bac361] - 2026-12-31 14:42:26 IST
+
+- **Progression**: `3b791a2` --> `1bac361`
+- **Old Commit Hash**: `3b791a2`
+- **New Commit Hash**: `1bac361`
+- **Timestamp (IST)**: `2026-12-31 14:42:26 IST`
+- **Commit Message**: `feat(rights): add consumer purchase rights guide`
+
+### Progression Summary
+Added the ConsumerRight model containing seven core consumer purchase rights with descriptions and BuyLog record-keeping tips.
+Built ConsumerRightsScreen with an overview banner, expandable right-by-right cards, and a general awareness disclaimer.
+Linked the Consumer Purchase Rights guide from both DashboardScreen and SummaryScreen.
+Added a widget test in Source-Code/test/widget_test.dart verifying the ConsumerRightsScreen content.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [830632e] - 2026-12-31 14:24:20 IST
 
 - **Progression**: `9942621` --> `830632e`
