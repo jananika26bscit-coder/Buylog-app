@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ecb279f] - 2026-12-31 15:16:34 IST
+
+- **Progression**: `b3ff9ff` --> `ecb279f`
+- **Old Commit Hash**: `b3ff9ff`
+- **New Commit Hash**: `ecb279f`
+- **Timestamp (IST)**: `2026-12-31 15:16:34 IST`
+- **Commit Message**: `feat(invoices): add field-by-field invoice detail checker`
+
+### Progression Summary
+Added InvoiceInspector to inspect each purchase invoice field-by-field, verify line-item math, calculate completeness percentage, and generate a plain-text inspection report.
+Built InvoiceDetailScreen displaying the readiness banner, missing-field hints, linked-record chips (Warranty/Return/Payment), clipboard copy action, and shortcuts to related flows.
+Connected InvoiceDetailScreen from InvoiceOrganizerScreen and PurchaseReceiptScreen.
+Added unit and widget tests for InvoiceInspector and InvoiceDetailScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [add93a2] - 2026-12-31 15:14:02 IST
 
 - **Progression**: `1c8718a` --> `add93a2`
