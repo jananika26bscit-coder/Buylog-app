@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:buylog/app.dart';
+import 'package:buylog/models/monthly_summary.dart';
 import 'package:buylog/models/purchase_record.dart';
 import 'package:buylog/providers/purchase_book_controller.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
+import 'package:buylog/screens/monthly_history_screen.dart';
 import 'package:buylog/screens/purchase_receipt_screen.dart';
 import 'package:buylog/utils/receipt_formatter.dart';
 
@@ -167,5 +169,88 @@ void main() {
     expect(find.text('Amazon'), findsOneWidget);
     expect(find.text('AMZ-7788'), findsOneWidget);
     expect(find.text('Out for Delivery'), findsOneWidget);
+  });
+
+  test('MonthlyPurchaseSummary groups records newest month first', () {
+    final records = <PurchaseRecord>[
+      PurchaseRecord(
+        id: '1',
+        itemName: 'Rice',
+        storeName: 'FreshMart',
+        category: 'Groceries',
+        quantity: 2,
+        unitPrice: 10.0,
+        purchaseDate: DateTime(2026, 11, 15),
+      ),
+      PurchaseRecord(
+        id: '2',
+        itemName: 'Mouse',
+        storeName: 'TechShop',
+        category: 'Electronics',
+        quantity: 1,
+        unitPrice: 25.0,
+        purchaseDate: DateTime(2026, 12, 5),
+        isOnline: true,
+      ),
+      PurchaseRecord(
+        id: '3',
+        itemName: 'Notebook',
+        storeName: 'PaperCo',
+        category: 'Stationery',
+        quantity: 3,
+        unitPrice: 4.0,
+        purchaseDate: DateTime(2026, 12, 20),
+      ),
+    ];
+
+    final summaries = MonthlyPurchaseSummary.groupByMonth(records);
+    expect(summaries.length, 2);
+    expect(summaries.first.monthKey, '2026-12');
+    expect(summaries.first.label, 'December 2026');
+    expect(summaries.first.entryCount, 2);
+    expect(summaries.first.totalItems, 4);
+    expect(summaries.first.onlineCount, 1);
+    expect(summaries.first.totalSpent, 37.0);
+    expect(summaries.last.monthKey, '2026-11');
+    expect(summaries.last.totalSpent, 20.0);
+  });
+
+  testWidgets('Monthly history screen shows grouped monthly overview',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final controller = PurchaseBookController();
+    await controller.addRecord(
+      PurchaseRecord(
+        id: '101',
+        itemName: 'Backpack',
+        storeName: 'TravelGear',
+        category: 'Other',
+        quantity: 1,
+        unitPrice: 45.0,
+        purchaseDate: DateTime(2026, 12, 12),
+      ),
+    );
+    await controller.addRecord(
+      PurchaseRecord(
+        id: '102',
+        itemName: 'Coffee Beans',
+        storeName: 'RoastHouse',
+        category: 'Groceries',
+        quantity: 2,
+        unitPrice: 8.5,
+        purchaseDate: DateTime(2026, 11, 4),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: MonthlyHistoryScreen(controller: controller)),
+    );
+
+    expect(find.text('Monthly Purchase History'), findsOneWidget);
+    expect(find.text('2 months tracked'), findsOneWidget);
+    expect(find.text('December 2026'), findsOneWidget);
+    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('\$45.00'), findsOneWidget);
+    expect(find.text('\$17.00'), findsOneWidget);
   });
 }

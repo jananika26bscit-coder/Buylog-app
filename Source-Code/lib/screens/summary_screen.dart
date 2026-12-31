@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/purchase_book_controller.dart';
 import 'consumer_rights_screen.dart';
+import 'monthly_history_screen.dart';
 
 class SummaryScreen extends StatelessWidget {
   const SummaryScreen({super.key, required this.controller});
@@ -61,6 +62,32 @@ class SummaryScreen extends StatelessWidget {
                 label: 'Pending online deliveries',
                 value: '${controller.pendingOnlineDeliveries}',
                 accentColor: colors.tertiary,
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: colors.primaryContainer,
+                    foregroundColor: colors.onPrimaryContainer,
+                    child: const Icon(Icons.calendar_month_outlined),
+                  ),
+                  title: const Text(
+                    'Monthly Purchase History',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Compare monthly totals, trends, and itemized entries',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            MonthlyHistoryScreen(controller: controller),
+                      ),
+                    );
+                  },
+                ),
               ),
               const SizedBox(height: 12),
               Card(
