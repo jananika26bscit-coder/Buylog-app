@@ -1,9 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../providers/payment_controller.dart';
 import '../providers/purchase_book_controller.dart';
+import '../providers/return_controller.dart';
+import '../providers/warranty_controller.dart';
 import '../utils/purchase_summary_builder.dart';
 import '../utils/receipt_formatter.dart';
+import 'complete_report_screen.dart';
 import 'consumer_laws_screen.dart';
 import 'consumer_rights_screen.dart';
 import 'expense_report_screen.dart';
@@ -11,9 +15,18 @@ import 'monthly_history_screen.dart';
 import 'refund_policies_screen.dart';
 
 class SummaryScreen extends StatelessWidget {
-  const SummaryScreen({super.key, required this.controller});
+  const SummaryScreen({
+    super.key,
+    required this.controller,
+    this.warrantyController,
+    this.returnController,
+    this.paymentController,
+  });
 
   final PurchaseBookController controller;
+  final WarrantyController? warrantyController;
+  final ReturnController? returnController;
+  final PaymentController? paymentController;
 
   Future<void> _copySummary(BuildContext context, String reportText) async {
     await Clipboard.setData(ClipboardData(text: reportText));
@@ -277,6 +290,36 @@ class SummaryScreen extends StatelessWidget {
                   ),
                 ),
               ],
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: colors.primaryContainer,
+                    foregroundColor: colors.onPrimaryContainer,
+                    child: const Icon(Icons.summarize_outlined),
+                  ),
+                  title: const Text(
+                    'Complete Purchase Record Report',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Full archive across purchases, warranties, returns, and payments',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => CompleteReportScreen(
+                          purchaseController: controller,
+                          warrantyController: warrantyController,
+                          returnController: returnController,
+                          paymentController: paymentController,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
               const SizedBox(height: 12),
               Card(
                 child: ListTile(

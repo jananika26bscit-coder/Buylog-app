@@ -66,7 +66,12 @@ class _BuyLogAppState extends State<BuyLogApp> {
         controller: _controller,
         onSaved: () => _openTab(1),
       ),
-      SummaryScreen(controller: _controller),
+      SummaryScreen(
+        controller: _controller,
+        warrantyController: _warrantyController,
+        returnController: _returnController,
+        paymentController: _paymentController,
+      ),
     ];
 
     return MaterialApp(

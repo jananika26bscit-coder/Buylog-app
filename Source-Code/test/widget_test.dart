@@ -14,6 +14,7 @@ import 'package:buylog/providers/return_controller.dart';
 import 'package:buylog/providers/warranty_controller.dart';
 import 'package:buylog/screens/bill_validity_screen.dart';
 import 'package:buylog/screens/category_receipts_screen.dart';
+import 'package:buylog/screens/complete_report_screen.dart';
 import 'package:buylog/screens/complaint_letter_screen.dart';
 import 'package:buylog/screens/consumer_laws_screen.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
@@ -34,6 +35,7 @@ import 'package:buylog/screens/return_record_screen.dart';
 import 'package:buylog/screens/summary_screen.dart';
 import 'package:buylog/screens/warranty_record_screen.dart';
 import 'package:buylog/utils/bill_validator.dart';
+import 'package:buylog/utils/complete_report_builder.dart';
 import 'package:buylog/utils/complaint_letter_builder.dart';
 import 'package:buylog/utils/defective_rights_checker.dart';
 import 'package:buylog/utils/digital_invoice_formatter.dart';
@@ -1290,5 +1292,93 @@ void main() {
     expect(find.text('Plain Text'), findsOneWidget);
     expect(find.text('Markdown'), findsOneWidget);
     expect(find.text('JSON'), findsOneWidget);
+  });
+
+  test('CompleteReportBuilder combines purchases, warranties, returns, payments',
+      () {
+    final purchase = PurchaseRecord(
+      id: 'p1',
+      itemName: 'Laptop',
+      storeName: 'CompWorld',
+      category: 'Electronics',
+      quantity: 1,
+      unitPrice: 1000.0,
+      purchaseDate: DateTime(2026, 12, 10),
+      isOnline: true,
+      orderId: 'CW-10',
+    );
+    final warranty = WarrantyRecord(
+      id: 'w1',
+      purchaseId: 'p1',
+      itemName: 'Laptop',
+      storeName: 'CompWorld',
+      purchaseDate: DateTime(2026, 12, 10),
+      durationMonths: 12,
+    );
+    final returnRec = ReturnRecord(
+      id: 'r1',
+      purchaseId: 'p1',
+      itemName: 'Laptop Sleeve',
+      storeName: 'CompWorld',
+      returnDate: DateTime(2026, 12, 20),
+      reason: 'Size / Fit Issue',
+      refundMethod: 'Original Payment Method',
+      refundAmount: 50.0,
+      status: 'Refunded',
+    );
+    final payment = PaymentDetail(
+      id: 'pay1',
+      purchaseId: 'p1',
+      itemName: 'Laptop',
+      method: 'UPI',
+      amount: 1000.0,
+      paymentDate: DateTime(2026, 12, 10),
+      status: 'Paid',
+    );
+
+    final report = CompleteReportBuilder.build(
+      purchases: <PurchaseRecord>[purchase],
+      warranties: <WarrantyRecord>[warranty],
+      returns: <ReturnRecord>[returnRec],
+      payments: <PaymentDetail>[payment],
+      generatedAt: DateTime(2026, 12, 31),
+    );
+
+    expect(report.reportCode, 'FULL-20261231-001');
+    expect(report.summary.totalSpent, 1000.0);
+    expect(report.totalRefunded, 50.0);
+    expect(report.netSpend, 950.0);
+    expect(report.activeWarranties, 1);
+    expect(report.totalPaidLogged, 1000.0);
+    expect(report.toPlainText(), contains('BUYLOG COMPLETE PURCHASE RECORD REPORT'));
+    expect(report.toMarkdown(), contains('# BuyLog Complete Purchase Record Report'));
+    expect(report.toJsonString(), contains('"buylog.complete_report.v1"'));
+  });
+
+  testWidgets('Complete report screen renders module counts and copy button',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final controller = PurchaseBookController();
+    await controller.addRecord(
+      PurchaseRecord(
+        id: 'p9',
+        itemName: 'Office Desk',
+        storeName: 'FurniCo',
+        category: 'Household',
+        quantity: 1,
+        unitPrice: 250.0,
+        purchaseDate: DateTime(2026, 12, 28),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CompleteReportScreen(purchaseController: controller),
+      ),
+    );
+
+    expect(find.text('Complete Purchase Report'), findsOneWidget);
+    expect(find.text('Net Spend: \$250.00'), findsOneWidget);
+    expect(find.text('Copy complete report'), findsOneWidget);
   });
 }

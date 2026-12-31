@@ -4,6 +4,22 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [Prompt 25] - 2026-12-31 15:50:00 IST
+
+- **Progression**: `71214f2` --> `feat(reports)` (bundled changelog entry — commit 40/40 for 25 prompts)
+- **Commit Message**: `feat(reports): add complete purchase record report generator`
+
+### Progression Summary
+Added CompleteReportBuilder and CompletePurchaseReport aggregating purchases, monthly totals, warranty statuses, return refunds, net spend, and masked payment records into Plain Text, Markdown, and JSON (buylog.complete_report.v1).
+Built CompleteReportScreen with net-spend banner, module count cards, format selector chips, preview, and clipboard copy action; wired controllers through app.dart into SummaryScreen.
+Added unit and widget tests for CompleteReportBuilder and CompleteReportScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [Prompt 24] - 2026-12-31 15:47:45 IST
 
 - **Progression**: `4e14b66` --> `feat(invoices)` (bundled changelog entry to match 40-commit plan)
