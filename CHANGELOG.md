@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [701b898] - 2026-12-31 15:02:57 IST
+
+- **Progression**: `9363160` --> `701b898`
+- **Old Commit Hash**: `9363160`
+- **New Commit Hash**: `701b898`
+- **Timestamp (IST)**: `2026-12-31 15:02:57 IST`
+- **Commit Message**: `feat(returns): add product return record tracker`
+
+### Progression Summary
+Added ReturnRecord model with return reasons, refund methods, statuses, return codes (RT-YYYYMMDD-XXXXXX), JSON serialization, and plain-text slip output.
+Added ReturnStorageService (SharedPreferences) and ReturnController tracking openCount, pendingRefundAmount, and totalRefunded with add/update/delete.
+Built ReturnRecordScreen with receipt pre-fill, stats banner, copyable slip confirmation, and inline status updates; wired into app.dart, DashboardScreen, and PurchaseReceiptScreen.
+Added unit and widget tests for ReturnRecord, ReturnController, and ReturnRecordScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [fa9bd06] - 2026-12-31 14:59:42 IST
 
 - **Progression**: `80b3c43` --> `fa9bd06`
