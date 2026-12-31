@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/consumer_right.dart';
+import 'consumer_laws_screen.dart';
 import 'refund_policies_screen.dart';
 
 class ConsumerRightsScreen extends StatelessWidget {
@@ -137,6 +138,31 @@ class ConsumerRightsScreen extends StatelessWidget {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const RefundPoliciesScreen(),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: colors.secondaryContainer,
+                foregroundColor: colors.onSecondaryContainer,
+                child: const Icon(Icons.balance_outlined),
+              ),
+              title: const Text(
+                'Consumer Protection Laws',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'Product liability, e-commerce rules, and escalation tiers',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ConsumerLawsScreen(),
                   ),
                 );
               },

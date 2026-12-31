@@ -4,6 +4,22 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [Prompt 15] - 2026-12-31 15:21:00 IST
+
+- **Progression**: `29499be` --> `feat(laws)` (bundled changelog entry to match 40-commit plan)
+- **Commit Message**: `feat(laws): add consumer protection laws guide`
+
+### Progression Summary
+Added ConsumerLawTopic covering seven core consumer protection principles (statutes, product liability, unfair trade practices, e-commerce rules, implied warranties, dispute resolution tiers, and billing/privacy).
+Built ConsumerLawsScreen with an overview banner, expandable topic cards, BuyLog tips, and a jurisdiction disclaimer; linked from ConsumerRightsScreen and SummaryScreen.
+Added a widget test verifying ConsumerLawsScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [d7a1f2a] - 2026-12-31 15:18:54 IST
 
 - **Progression**: `1e94b0c` --> `d7a1f2a`

@@ -14,6 +14,7 @@ import 'package:buylog/providers/return_controller.dart';
 import 'package:buylog/providers/warranty_controller.dart';
 import 'package:buylog/screens/bill_validity_screen.dart';
 import 'package:buylog/screens/complaint_letter_screen.dart';
+import 'package:buylog/screens/consumer_laws_screen.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
 import 'package:buylog/screens/invoice_detail_screen.dart';
 import 'package:buylog/screens/invoice_organizer_screen.dart';
@@ -858,5 +859,17 @@ void main() {
 
     expect(find.text('Draft preview'), findsOneWidget);
     expect(find.text('Copy complaint letter'), findsOneWidget);
+  });
+
+  testWidgets('Consumer laws screen renders core protection topics',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: ConsumerLawsScreen()),
+    );
+
+    expect(find.text('Consumer Protection Laws'), findsOneWidget);
+    expect(find.text('Core Consumer Protection Statutes'), findsOneWidget);
+    expect(find.text('Product Liability Rules'), findsOneWidget);
+    expect(find.text('E-Commerce & Distance Selling'), findsOneWidget);
   });
 }

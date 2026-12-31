@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/purchase_book_controller.dart';
 import '../utils/purchase_summary_builder.dart';
 import '../utils/receipt_formatter.dart';
+import 'consumer_laws_screen.dart';
 import 'consumer_rights_screen.dart';
 import 'monthly_history_screen.dart';
 import 'refund_policies_screen.dart';
@@ -346,6 +347,31 @@ class SummaryScreen extends StatelessWidget {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => const RefundPoliciesScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: colors.secondaryContainer,
+                    foregroundColor: colors.onSecondaryContainer,
+                    child: const Icon(Icons.balance_outlined),
+                  ),
+                  title: const Text(
+                    'Consumer Protection Laws',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Product liability, unfair practices, and dispute tiers',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ConsumerLawsScreen(),
                       ),
                     );
                   },
