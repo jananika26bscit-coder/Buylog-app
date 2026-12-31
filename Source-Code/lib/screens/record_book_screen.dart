@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/purchase_record.dart';
 import '../providers/purchase_book_controller.dart';
 import '../utils/receipt_formatter.dart';
+import 'category_receipts_screen.dart';
 import 'invoice_organizer_screen.dart';
 import 'purchase_receipt_screen.dart';
 
@@ -24,6 +25,7 @@ class RecordBookScreen extends StatefulWidget {
 
 class _RecordBookScreenState extends State<RecordBookScreen> {
   _RecordFilter _filter = _RecordFilter.all;
+  String? _selectedCategory;
 
   Future<void> _confirmDelete(
     BuildContext context,
@@ -57,14 +59,18 @@ class _RecordBookScreenState extends State<RecordBookScreen> {
   }
 
   List<PurchaseRecord> _applyFilter(List<PurchaseRecord> records) {
-    switch (_filter) {
-      case _RecordFilter.online:
-        return records.where((record) => record.isOnline).toList();
-      case _RecordFilter.inStore:
-        return records.where((record) => !record.isOnline).toList();
-      case _RecordFilter.all:
-        return records;
-    }
+    return records.where((record) {
+      if (_filter == _RecordFilter.online && !record.isOnline) {
+        return false;
+      }
+      if (_filter == _RecordFilter.inStore && record.isOnline) {
+        return false;
+      }
+      if (_selectedCategory != null && record.category != _selectedCategory) {
+        return false;
+      }
+      return true;
+    }).toList();
   }
 
   Future<void> _updateStatus(PurchaseRecord record, String status) async {
@@ -79,6 +85,18 @@ class _RecordBookScreenState extends State<RecordBookScreen> {
       appBar: AppBar(
         title: const Text('Purchase Record Book'),
         actions: [
+          IconButton(
+            tooltip: 'Receipts by category',
+            icon: const Icon(Icons.category_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      CategoryReceiptsScreen(controller: widget.controller),
+                ),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Organize invoices',
             icon: const Icon(Icons.folder_copy_outlined),
@@ -111,6 +129,11 @@ class _RecordBookScreenState extends State<RecordBookScreen> {
           }
 
           final records = _applyFilter(allRecords);
+          final categories = allRecords
+              .map((record) => record.category)
+              .toSet()
+              .toList()
+            ..sort();
 
           return Column(
             children: [
@@ -148,13 +171,44 @@ class _RecordBookScreenState extends State<RecordBookScreen> {
                   ),
                 ),
               ),
+              if (categories.length > 1)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        ChoiceChip(
+                          label: const Text('All categories'),
+                          selected: _selectedCategory == null,
+                          onSelected: (_) =>
+                              setState(() => _selectedCategory = null),
+                        ),
+                        ...categories.map(
+                          (category) => Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: ChoiceChip(
+                              label: Text(category),
+                              selected: _selectedCategory == category,
+                              onSelected: (_) => setState(
+                                () => _selectedCategory = category,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               Expanded(
                 child: records.isEmpty
                     ? Center(
                         child: Text(
-                          _filter == _RecordFilter.online
-                              ? 'No online purchases recorded yet.'
-                              : 'No in-store purchases recorded yet.',
+                          _selectedCategory != null
+                              ? 'No receipts in $_selectedCategory match this filter.'
+                              : _filter == _RecordFilter.online
+                                  ? 'No online purchases recorded yet.'
+                                  : 'No in-store purchases recorded yet.',
                           style: Theme.of(context)
                               .textTheme
                               .bodyMedium

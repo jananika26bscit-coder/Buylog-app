@@ -4,6 +4,22 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [Prompt 19] - 2026-12-31 15:29:45 IST
+
+- **Progression**: `3ff0c64` --> `feat(categories)` (bundled changelog entry to match 40-commit plan)
+- **Commit Message**: `feat(categories): add category receipts view and ledger filters`
+
+### Progression Summary
+Added CategoryReceiptsScreen displaying receipts grouped by category with custom icons, spend-share progress bars, receipt counts, and tappable receipt rows.
+Enhanced RecordBookScreen with horizontal category filter chips and an app bar shortcut to CategoryReceiptsScreen.
+Added a widget test verifying CategoryReceiptsScreen grouping and percentages; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [Prompt 18] - 2026-12-31 15:27:45 IST
 
 - **Progression**: `ea8be6f` --> `feat(reports)` (bundled changelog entry to match 40-commit plan)

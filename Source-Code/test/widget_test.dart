@@ -13,6 +13,7 @@ import 'package:buylog/providers/purchase_book_controller.dart';
 import 'package:buylog/providers/return_controller.dart';
 import 'package:buylog/providers/warranty_controller.dart';
 import 'package:buylog/screens/bill_validity_screen.dart';
+import 'package:buylog/screens/category_receipts_screen.dart';
 import 'package:buylog/screens/complaint_letter_screen.dart';
 import 'package:buylog/screens/consumer_laws_screen.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
@@ -995,5 +996,43 @@ void main() {
     expect(find.text('View report'), findsOneWidget);
     expect(find.text('Export CSV'), findsOneWidget);
     expect(find.text('Expense by category'), findsOneWidget);
+  });
+
+  testWidgets('Category receipts screen groups receipts with spend shares',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final controller = PurchaseBookController();
+    await controller.addRecord(
+      PurchaseRecord(
+        id: '61',
+        itemName: 'Multivitamins',
+        storeName: 'CarePharmacy',
+        category: 'Health',
+        quantity: 1,
+        unitPrice: 20.0,
+        purchaseDate: DateTime(2026, 12, 22),
+      ),
+    );
+    await controller.addRecord(
+      PurchaseRecord(
+        id: '62',
+        itemName: 'Metro Card',
+        storeName: 'CityRail',
+        category: 'Transport',
+        quantity: 1,
+        unitPrice: 30.0,
+        purchaseDate: DateTime(2026, 12, 24),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: CategoryReceiptsScreen(controller: controller)),
+    );
+
+    expect(find.text('Receipts by Category'), findsOneWidget);
+    expect(find.text('2 active categories'), findsOneWidget);
+    expect(find.text('Health'), findsOneWidget);
+    expect(find.text('Transport'), findsOneWidget);
+    expect(find.text('1 receipt • 60% of total'), findsOneWidget);
   });
 }
