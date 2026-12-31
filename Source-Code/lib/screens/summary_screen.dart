@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/purchase_book_controller.dart';
 import 'consumer_rights_screen.dart';
 import 'monthly_history_screen.dart';
+import 'refund_policies_screen.dart';
 
 class SummaryScreen extends StatelessWidget {
   const SummaryScreen({super.key, required this.controller});
@@ -109,6 +110,31 @@ class SummaryScreen extends StatelessWidget {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => const ConsumerRightsScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: colors.tertiaryContainer,
+                    foregroundColor: colors.onTertiaryContainer,
+                    child: const Icon(Icons.assignment_return_outlined),
+                  ),
+                  title: const Text(
+                    'Refund Policies Guide',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Return windows, timelines, exclusions, and proof needed',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const RefundPoliciesScreen(),
                       ),
                     );
                   },

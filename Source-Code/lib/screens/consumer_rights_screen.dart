@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/consumer_right.dart';
+import 'refund_policies_screen.dart';
 
 class ConsumerRightsScreen extends StatelessWidget {
   const ConsumerRightsScreen({super.key});
@@ -117,6 +118,31 @@ class ConsumerRightsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: colors.tertiaryContainer,
+                foregroundColor: colors.onTertiaryContainer,
+                child: const Icon(Icons.assignment_return_outlined),
+              ),
+              title: const Text(
+                'Refund Policies Guide',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'Return windows, fees, timelines, and non-refundable items',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const RefundPoliciesScreen(),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 8),
           Card(
             color: colors.surfaceContainerLow,
             child: Padding(

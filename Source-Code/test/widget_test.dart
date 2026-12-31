@@ -13,6 +13,7 @@ import 'package:buylog/screens/consumer_rights_screen.dart';
 import 'package:buylog/screens/invoice_organizer_screen.dart';
 import 'package:buylog/screens/monthly_history_screen.dart';
 import 'package:buylog/screens/purchase_receipt_screen.dart';
+import 'package:buylog/screens/refund_policies_screen.dart';
 import 'package:buylog/screens/warranty_record_screen.dart';
 import 'package:buylog/utils/bill_validator.dart';
 import 'package:buylog/utils/invoice_organizer.dart';
@@ -508,5 +509,17 @@ void main() {
     expect(find.text('Laptop'), findsOneWidget);
     expect(find.text('TechPlaza'), findsOneWidget);
     expect(find.text('Saved warranties (0)'), findsOneWidget);
+  });
+
+  testWidgets('Refund policies screen explains core refund topics',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: RefundPoliciesScreen()),
+    );
+
+    expect(find.text('Refund Policies Guide'), findsOneWidget);
+    expect(find.text('Return & Refund Windows'), findsOneWidget);
+    expect(find.text('Refund Methods & Timelines'), findsOneWidget);
+    expect(find.text('Non-Refundable Items'), findsOneWidget);
   });
 }
