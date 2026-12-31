@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:buylog/app.dart';
 import 'package:buylog/models/purchase_record.dart';
+import 'package:buylog/providers/purchase_book_controller.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
 import 'package:buylog/screens/purchase_receipt_screen.dart';
 import 'package:buylog/utils/receipt_formatter.dart';
@@ -75,5 +76,96 @@ void main() {
     expect(find.text('Basmati Rice 5kg'), findsOneWidget);
     expect(find.text('\$24.50'), findsOneWidget);
     expect(find.text('Copy receipt text'), findsOneWidget);
+  });
+
+  test('Online purchase fields serialize and remain backward compatible', () {
+    final legacy = PurchaseRecord.fromJson(<String, dynamic>{
+      'id': '1',
+      'itemName': 'Milk',
+      'storeName': 'Local Shop',
+      'category': 'Groceries',
+      'quantity': 1,
+      'unitPrice': 3.5,
+      'purchaseDate': '2026-12-30T10:00:00.000',
+    });
+    expect(legacy.isOnline, isFalse);
+    expect(legacy.platform, '');
+    expect(legacy.orderId, '');
+    expect(legacy.isPendingDelivery, isFalse);
+
+    final online = PurchaseRecord(
+      id: '2',
+      itemName: 'Bluetooth Speaker',
+      storeName: 'AudioHub',
+      category: 'Electronics',
+      quantity: 1,
+      unitPrice: 49.0,
+      purchaseDate: DateTime(2026, 12, 31),
+      isOnline: true,
+      platform: 'Amazon',
+      orderId: 'OD-998877',
+      trackingStatus: 'Shipped',
+    );
+    final decoded = PurchaseRecord.fromJson(online.toJson());
+    expect(decoded.isOnline, isTrue);
+    expect(decoded.platform, 'Amazon');
+    expect(decoded.orderId, 'OD-998877');
+    expect(decoded.trackingStatus, 'Shipped');
+    expect(decoded.isPendingDelivery, isTrue);
+  });
+
+  test('Controller tracks online spend and delivery status updates', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final controller = PurchaseBookController();
+    final onlineOrder = PurchaseRecord(
+      id: '10',
+      itemName: 'Mechanical Keyboard',
+      storeName: 'KeyZone',
+      category: 'Electronics',
+      quantity: 1,
+      unitPrice: 80.0,
+      purchaseDate: DateTime(2026, 12, 31),
+      isOnline: true,
+      platform: 'Flipkart',
+      orderId: 'FK-1234',
+      trackingStatus: 'Ordered',
+    );
+
+    await controller.addRecord(onlineOrder);
+    expect(controller.onlineEntries, 1);
+    expect(controller.onlineSpent, 80.0);
+    expect(controller.pendingOnlineDeliveries, 1);
+
+    await controller.updateRecord(
+      onlineOrder.copyWith(trackingStatus: 'Delivered'),
+    );
+    expect(controller.pendingOnlineDeliveries, 0);
+    expect(controller.onlineRecords.single.trackingStatus, 'Delivered');
+  });
+
+  testWidgets('Online receipt displays platform, order ID, and status',
+      (tester) async {
+    final record = PurchaseRecord(
+      id: '170000111222',
+      itemName: 'USB-C Hub',
+      storeName: 'TechDirect',
+      category: 'Electronics',
+      quantity: 1,
+      unitPrice: 29.99,
+      purchaseDate: DateTime(2026, 12, 31),
+      isOnline: true,
+      platform: 'Amazon',
+      orderId: 'AMZ-7788',
+      trackingStatus: 'Out for Delivery',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: PurchaseReceiptScreen(record: record)),
+    );
+
+    expect(find.text('Online'), findsOneWidget);
+    expect(find.text('Amazon'), findsOneWidget);
+    expect(find.text('AMZ-7788'), findsOneWidget);
+    expect(find.text('Out for Delivery'), findsOneWidget);
   });
 }

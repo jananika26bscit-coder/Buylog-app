@@ -25,6 +25,17 @@ class PurchaseBookController extends ChangeNotifier {
   double get averagePurchase =>
       _records.isEmpty ? 0 : totalSpent / _records.length;
 
+  List<PurchaseRecord> get onlineRecords =>
+      _records.where((record) => record.isOnline).toList();
+
+  int get onlineEntries => onlineRecords.length;
+
+  double get onlineSpent =>
+      onlineRecords.fold<double>(0, (sum, record) => sum + record.totalAmount);
+
+  int get pendingOnlineDeliveries =>
+      _records.where((record) => record.isPendingDelivery).length;
+
   Future<void> loadRecords() async {
     _isLoading = true;
     notifyListeners();
@@ -42,6 +53,17 @@ class PurchaseBookController extends ChangeNotifier {
 
   Future<void> addRecord(PurchaseRecord record) async {
     _records.add(record);
+    _records.sort((a, b) => b.purchaseDate.compareTo(a.purchaseDate));
+    notifyListeners();
+    await _storageService.saveRecords(_records);
+  }
+
+  Future<void> updateRecord(PurchaseRecord updated) async {
+    final index = _records.indexWhere((record) => record.id == updated.id);
+    if (index == -1) {
+      return;
+    }
+    _records[index] = updated;
     _records.sort((a, b) => b.purchaseDate.compareTo(a.purchaseDate));
     notifyListeners();
     await _storageService.saveRecords(_records);

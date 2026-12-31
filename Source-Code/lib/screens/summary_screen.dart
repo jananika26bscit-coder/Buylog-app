@@ -49,6 +49,20 @@ class SummaryScreen extends StatelessWidget {
                 accentColor: colors.primary,
               ),
               const SizedBox(height: 12),
+              _SummaryMetricCard(
+                icon: Icons.language_outlined,
+                label: 'Online spend (${controller.onlineEntries} orders)',
+                value: '\$${controller.onlineSpent.toStringAsFixed(2)}',
+                accentColor: colors.secondary,
+              ),
+              const SizedBox(height: 12),
+              _SummaryMetricCard(
+                icon: Icons.local_shipping_outlined,
+                label: 'Pending online deliveries',
+                value: '${controller.pendingOnlineDeliveries}',
+                accentColor: colors.tertiary,
+              ),
+              const SizedBox(height: 12),
               Card(
                 child: ListTile(
                   leading: CircleAvatar(

@@ -10,6 +10,10 @@ class PurchaseRecord {
     required this.unitPrice,
     required this.purchaseDate,
     this.notes = '',
+    this.isOnline = false,
+    this.platform = '',
+    this.orderId = '',
+    this.trackingStatus = 'Ordered',
   });
 
   final String id;
@@ -20,8 +24,23 @@ class PurchaseRecord {
   final double unitPrice;
   final DateTime purchaseDate;
   final String notes;
+  final bool isOnline;
+  final String platform;
+  final String orderId;
+  final String trackingStatus;
 
   double get totalAmount => quantity * unitPrice;
+
+  bool get isPendingDelivery =>
+      isOnline && trackingStatus != 'Delivered' && trackingStatus != 'Returned';
+
+  static const List<String> deliveryStatuses = <String>[
+    'Ordered',
+    'Shipped',
+    'Out for Delivery',
+    'Delivered',
+    'Returned',
+  ];
 
   static const List<String> defaultCategories = <String>[
     'Groceries',
@@ -43,6 +62,10 @@ class PurchaseRecord {
     double? unitPrice,
     DateTime? purchaseDate,
     String? notes,
+    bool? isOnline,
+    String? platform,
+    String? orderId,
+    String? trackingStatus,
   }) {
     return PurchaseRecord(
       id: id ?? this.id,
@@ -53,6 +76,10 @@ class PurchaseRecord {
       unitPrice: unitPrice ?? this.unitPrice,
       purchaseDate: purchaseDate ?? this.purchaseDate,
       notes: notes ?? this.notes,
+      isOnline: isOnline ?? this.isOnline,
+      platform: platform ?? this.platform,
+      orderId: orderId ?? this.orderId,
+      trackingStatus: trackingStatus ?? this.trackingStatus,
     );
   }
 
@@ -66,6 +93,10 @@ class PurchaseRecord {
       'unitPrice': unitPrice,
       'purchaseDate': purchaseDate.toIso8601String(),
       'notes': notes,
+      'isOnline': isOnline,
+      'platform': platform,
+      'orderId': orderId,
+      'trackingStatus': trackingStatus,
     };
   }
 
@@ -79,6 +110,10 @@ class PurchaseRecord {
       unitPrice: (json['unitPrice'] as num).toDouble(),
       purchaseDate: DateTime.parse(json['purchaseDate'] as String),
       notes: (json['notes'] as String?) ?? '',
+      isOnline: (json['isOnline'] as bool?) ?? false,
+      platform: (json['platform'] as String?) ?? '',
+      orderId: (json['orderId'] as String?) ?? '',
+      trackingStatus: (json['trackingStatus'] as String?) ?? 'Ordered',
     );
   }
 

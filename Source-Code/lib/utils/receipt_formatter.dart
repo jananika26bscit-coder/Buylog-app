@@ -31,7 +31,20 @@ class ReceiptFormatter {
       ..writeln('Receipt No : ${receiptNumber(record)}')
       ..writeln('Date       : ${formatDate(record.purchaseDate)}')
       ..writeln('Store      : ${record.storeName}')
-      ..writeln('Category   : ${record.category}')
+      ..writeln('Channel    : ${record.isOnline ? 'Online' : 'In-store'}')
+      ..writeln('Category   : ${record.category}');
+
+    if (record.isOnline) {
+      if (record.platform.trim().isNotEmpty) {
+        buffer.writeln('Platform   : ${record.platform.trim()}');
+      }
+      if (record.orderId.trim().isNotEmpty) {
+        buffer.writeln('Order ID   : ${record.orderId.trim()}');
+      }
+      buffer.writeln('Status     : ${record.trackingStatus}');
+    }
+
+    buffer
       ..writeln('------------------------------')
       ..writeln('Item       : ${record.itemName}')
       ..writeln('Quantity   : ${record.quantity}')

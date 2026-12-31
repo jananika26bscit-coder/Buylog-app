@@ -114,6 +114,25 @@ class PurchaseReceiptScreen extends StatelessWidget {
                     value: ReceiptFormatter.formatDate(record.purchaseDate),
                   ),
                   _ReceiptRow(label: 'Store / Vendor', value: record.storeName),
+                  _ReceiptRow(
+                    label: 'Channel',
+                    value: record.isOnline ? 'Online' : 'In-store',
+                  ),
+                  if (record.isOnline && record.platform.trim().isNotEmpty)
+                    _ReceiptRow(
+                      label: 'Platform',
+                      value: record.platform.trim(),
+                    ),
+                  if (record.isOnline && record.orderId.trim().isNotEmpty)
+                    _ReceiptRow(
+                      label: 'Order ID',
+                      value: record.orderId.trim(),
+                    ),
+                  if (record.isOnline)
+                    _ReceiptRow(
+                      label: 'Status',
+                      value: record.trackingStatus,
+                    ),
                   _ReceiptRow(label: 'Category', value: record.category),
                   const SizedBox(height: 12),
                   const Divider(),

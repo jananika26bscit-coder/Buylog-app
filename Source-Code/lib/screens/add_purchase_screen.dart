@@ -24,9 +24,13 @@ class _AddPurchaseScreenState extends State<AddPurchaseScreen> {
   final _quantityController = TextEditingController(text: '1');
   final _unitPriceController = TextEditingController();
   final _notesController = TextEditingController();
+  final _platformController = TextEditingController();
+  final _orderIdController = TextEditingController();
 
   String _selectedCategory = PurchaseRecord.defaultCategories.first;
   DateTime _selectedDate = DateTime.now();
+  bool _isOnline = false;
+  String _trackingStatus = PurchaseRecord.deliveryStatuses.first;
   bool _isSaving = false;
 
   double get _previewTotal {
@@ -69,6 +73,10 @@ class _AddPurchaseScreenState extends State<AddPurchaseScreen> {
       unitPrice: double.parse(_unitPriceController.text.trim()),
       purchaseDate: _selectedDate,
       notes: _notesController.text.trim(),
+      isOnline: _isOnline,
+      platform: _isOnline ? _platformController.text.trim() : '',
+      orderId: _isOnline ? _orderIdController.text.trim() : '',
+      trackingStatus: _isOnline ? _trackingStatus : 'Delivered',
     );
 
     try {
@@ -78,9 +86,13 @@ class _AddPurchaseScreenState extends State<AddPurchaseScreen> {
       _quantityController.text = '1';
       _unitPriceController.clear();
       _notesController.clear();
+      _platformController.clear();
+      _orderIdController.clear();
       setState(() {
         _selectedCategory = PurchaseRecord.defaultCategories.first;
         _selectedDate = DateTime.now();
+        _isOnline = false;
+        _trackingStatus = PurchaseRecord.deliveryStatuses.first;
       });
 
       if (mounted) {
@@ -103,6 +115,8 @@ class _AddPurchaseScreenState extends State<AddPurchaseScreen> {
     _quantityController.dispose();
     _unitPriceController.dispose();
     _notesController.dispose();
+    _platformController.dispose();
+    _orderIdController.dispose();
     super.dispose();
   }
 
@@ -242,6 +256,72 @@ class _AddPurchaseScreenState extends State<AddPurchaseScreen> {
               onPressed: _pickDate,
               icon: const Icon(Icons.calendar_today_outlined),
               label: Text('Purchase date: ${_formatDate(_selectedDate)}'),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    value: _isOnline,
+                    onChanged: (value) => setState(() => _isOnline = value),
+                    title: const Text('Online purchase'),
+                    subtitle: const Text(
+                      'Track platform, order ID, and delivery status',
+                    ),
+                    secondary: const Icon(Icons.local_shipping_outlined),
+                  ),
+                  if (_isOnline)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: Column(
+                        children: [
+                          TextFormField(
+                            controller: _platformController,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: const InputDecoration(
+                              labelText: 'Platform / Website',
+                              hintText: 'e.g., Amazon, Flipkart, Brand site',
+                              prefixIcon: Icon(Icons.language_outlined),
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _orderIdController,
+                            decoration: const InputDecoration(
+                              labelText: 'Order ID (optional)',
+                              hintText: 'e.g., OD-408123',
+                              prefixIcon: Icon(Icons.tag_outlined),
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          DropdownButtonFormField<String>(
+                            initialValue: _trackingStatus,
+                            decoration: const InputDecoration(
+                              labelText: 'Delivery status',
+                              prefixIcon: Icon(Icons.track_changes_outlined),
+                              border: OutlineInputBorder(),
+                            ),
+                            items: PurchaseRecord.deliveryStatuses
+                                .map(
+                                  (status) => DropdownMenuItem<String>(
+                                    value: status,
+                                    child: Text(status),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() => _trackingStatus = value);
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: 16),
             TextFormField(

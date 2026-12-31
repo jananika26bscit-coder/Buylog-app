@@ -5,7 +5,9 @@ import '../providers/purchase_book_controller.dart';
 import '../utils/receipt_formatter.dart';
 import 'purchase_receipt_screen.dart';
 
-class RecordBookScreen extends StatelessWidget {
+enum _RecordFilter { all, online, inStore }
+
+class RecordBookScreen extends StatefulWidget {
   const RecordBookScreen({
     super.key,
     required this.controller,
@@ -14,6 +16,13 @@ class RecordBookScreen extends StatelessWidget {
 
   final PurchaseBookController controller;
   final VoidCallback onAddPressed;
+
+  @override
+  State<RecordBookScreen> createState() => _RecordBookScreenState();
+}
+
+class _RecordBookScreenState extends State<RecordBookScreen> {
+  _RecordFilter _filter = _RecordFilter.all;
 
   Future<void> _confirmDelete(
     BuildContext context,
@@ -42,8 +51,25 @@ class RecordBookScreen extends StatelessWidget {
     );
 
     if (confirmed == true) {
-      await controller.deleteRecord(record.id);
+      await widget.controller.deleteRecord(record.id);
     }
+  }
+
+  List<PurchaseRecord> _applyFilter(List<PurchaseRecord> records) {
+    switch (_filter) {
+      case _RecordFilter.online:
+        return records.where((record) => record.isOnline).toList();
+      case _RecordFilter.inStore:
+        return records.where((record) => !record.isOnline).toList();
+      case _RecordFilter.all:
+        return records;
+    }
+  }
+
+  Future<void> _updateStatus(PurchaseRecord record, String status) async {
+    await widget.controller.updateRecord(
+      record.copyWith(trackingStatus: status),
+    );
   }
 
   @override
@@ -53,40 +79,101 @@ class RecordBookScreen extends StatelessWidget {
         title: const Text('Purchase Record Book'),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: onAddPressed,
+        onPressed: widget.onAddPressed,
         icon: const Icon(Icons.add),
         label: const Text('Add entry'),
       ),
       body: ListenableBuilder(
-        listenable: controller,
+        listenable: widget.controller,
         builder: (context, _) {
-          if (controller.isLoading) {
+          if (widget.controller.isLoading) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          final records = controller.records;
-          if (records.isEmpty) {
-            return _EmptyLedgerState(onAddPressed: onAddPressed);
+          final allRecords = widget.controller.records;
+          if (allRecords.isEmpty) {
+            return _EmptyLedgerState(onAddPressed: widget.onAddPressed);
           }
 
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-            itemCount: records.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final record = records[index];
-              return _PurchaseRecordCard(
-                record: record,
-                onViewReceipt: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => PurchaseReceiptScreen(record: record),
-                    ),
-                  );
-                },
-                onDelete: () => _confirmDelete(context, record),
-              );
-            },
+          final records = _applyFilter(allRecords);
+
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      ChoiceChip(
+                        label: Text('All (${allRecords.length})'),
+                        selected: _filter == _RecordFilter.all,
+                        onSelected: (_) =>
+                            setState(() => _filter = _RecordFilter.all),
+                      ),
+                      const SizedBox(width: 8),
+                      ChoiceChip(
+                        label: Text(
+                          'Online (${widget.controller.onlineEntries})',
+                        ),
+                        selected: _filter == _RecordFilter.online,
+                        onSelected: (_) =>
+                            setState(() => _filter = _RecordFilter.online),
+                      ),
+                      const SizedBox(width: 8),
+                      ChoiceChip(
+                        label: Text(
+                          'In-store (${allRecords.length - widget.controller.onlineEntries})',
+                        ),
+                        selected: _filter == _RecordFilter.inStore,
+                        onSelected: (_) =>
+                            setState(() => _filter = _RecordFilter.inStore),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(
+                child: records.isEmpty
+                    ? Center(
+                        child: Text(
+                          _filter == _RecordFilter.online
+                              ? 'No online purchases recorded yet.'
+                              : 'No in-store purchases recorded yet.',
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                        itemCount: records.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final record = records[index];
+                          return _PurchaseRecordCard(
+                            record: record,
+                            onViewReceipt: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      PurchaseReceiptScreen(record: record),
+                                ),
+                              );
+                            },
+                            onStatusSelected: (status) =>
+                                _updateStatus(record, status),
+                            onDelete: () => _confirmDelete(context, record),
+                          );
+                        },
+                      ),
+              ),
+            ],
           );
         },
       ),
@@ -148,11 +235,13 @@ class _PurchaseRecordCard extends StatelessWidget {
   const _PurchaseRecordCard({
     required this.record,
     required this.onViewReceipt,
+    required this.onStatusSelected,
     required this.onDelete,
   });
 
   final PurchaseRecord record;
   final VoidCallback onViewReceipt;
+  final ValueChanged<String> onStatusSelected;
   final VoidCallback onDelete;
 
   @override
@@ -199,14 +288,63 @@ class _PurchaseRecordCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Row(
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Chip(
                     label: Text(record.category),
                     visualDensity: VisualDensity.compact,
                   ),
-                  const SizedBox(width: 8),
+                  if (record.isOnline) ...[
+                    Chip(
+                      avatar: const Icon(Icons.language_outlined, size: 16),
+                      label: Text(
+                        record.platform.isNotEmpty ? record.platform : 'Online',
+                      ),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    PopupMenuButton<String>(
+                      tooltip: 'Update delivery status',
+                      onSelected: onStatusSelected,
+                      itemBuilder: (context) => PurchaseRecord.deliveryStatuses
+                          .map(
+                            (status) => PopupMenuItem<String>(
+                              value: status,
+                              child: Text(status),
+                            ),
+                          )
+                          .toList(),
+                      child: Chip(
+                        avatar: Icon(
+                          record.isPendingDelivery
+                              ? Icons.local_shipping_outlined
+                              : Icons.check_circle_outline,
+                          size: 16,
+                        ),
+                        label: Text(record.trackingStatus),
+                        visualDensity: VisualDensity.compact,
+                        backgroundColor: record.isPendingDelivery
+                            ? colors.secondaryContainer
+                            : colors.primaryContainer,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              if (record.isOnline && record.orderId.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Order ID: ${record.orderId}',
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: colors.onSurfaceVariant),
+                ),
+              ],
+              const SizedBox(height: 4),
+              Row(
+                children: [
                   Text(
                     '${record.quantity} × ${ReceiptFormatter.formatCurrency(record.unitPrice)}',
                     style: theme.textTheme.bodyMedium
@@ -226,7 +364,7 @@ class _PurchaseRecordCard extends StatelessWidget {
                 ],
               ),
               if (record.notes.isNotEmpty) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
                 Text(
                   record.notes,
                   style: theme.textTheme.bodySmall
