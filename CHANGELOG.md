@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3fb9075] - 2026-12-31 14:45:02 IST
+
+- **Progression**: `4b89a76` --> `3fb9075`
+- **Old Commit Hash**: `4b89a76`
+- **New Commit Hash**: `3fb9075`
+- **Timestamp (IST)**: `2026-12-31 14:45:02 IST`
+- **Commit Message**: `feat(receipt): add digital purchase receipt generator`
+
+### Progression Summary
+Added ReceiptFormatter to generate deterministic receipt numbers (BL-YYYYMMDD-XXXXXX), formatted dates/amounts, and plain-text receipts.
+Built PurchaseReceiptScreen displaying an itemized digital receipt card, plain-text preview dialog, and clipboard copy action.
+Connected receipt navigation from RecordBookScreen (card tap and receipt icon button) and DashboardScreen recent records.
+Added unit and widget tests for ReceiptFormatter and PurchaseReceiptScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [1bac361] - 2026-12-31 14:42:26 IST
 
 - **Progression**: `3b791a2` --> `1bac361`
