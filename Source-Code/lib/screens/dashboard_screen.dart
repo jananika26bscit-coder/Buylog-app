@@ -5,6 +5,7 @@ import '../providers/purchase_book_controller.dart';
 import '../providers/return_controller.dart';
 import '../providers/warranty_controller.dart';
 import 'bill_validity_screen.dart';
+import 'complaint_letter_screen.dart';
 import 'consumer_rights_screen.dart';
 import 'invoice_organizer_screen.dart';
 import 'monthly_history_screen.dart';
@@ -164,6 +165,31 @@ class DashboardScreen extends StatelessWidget {
                       MaterialPageRoute<void>(
                         builder: (_) =>
                             InvoiceOrganizerScreen(controller: controller),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: colors.errorContainer,
+                    foregroundColor: colors.onErrorContainer,
+                    child: const Icon(Icons.edit_document),
+                  ),
+                  title: const Text(
+                    'Complaint letter builder',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Draft formal seller complaints for defects or billing issues',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ComplaintLetterScreen(),
                       ),
                     );
                   },

@@ -13,6 +13,7 @@ import 'package:buylog/providers/purchase_book_controller.dart';
 import 'package:buylog/providers/return_controller.dart';
 import 'package:buylog/providers/warranty_controller.dart';
 import 'package:buylog/screens/bill_validity_screen.dart';
+import 'package:buylog/screens/complaint_letter_screen.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
 import 'package:buylog/screens/invoice_detail_screen.dart';
 import 'package:buylog/screens/invoice_organizer_screen.dart';
@@ -24,6 +25,7 @@ import 'package:buylog/screens/return_record_screen.dart';
 import 'package:buylog/screens/summary_screen.dart';
 import 'package:buylog/screens/warranty_record_screen.dart';
 import 'package:buylog/utils/bill_validator.dart';
+import 'package:buylog/utils/complaint_letter_builder.dart';
 import 'package:buylog/utils/invoice_inspector.dart';
 import 'package:buylog/utils/invoice_organizer.dart';
 import 'package:buylog/utils/purchase_summary_builder.dart';
@@ -796,5 +798,65 @@ void main() {
     expect(find.text('BL-20261227-777888'), findsOneWidget);
     expect(find.text('Status: Complete (100%)'), findsOneWidget);
     expect(find.text('Field-by-field check'), findsOneWidget);
+  });
+
+  test('ComplaintLetterBuilder drafts formal letter from purchase record', () {
+    final record = PurchaseRecord(
+      id: '334455',
+      itemName: 'Smart Watch',
+      storeName: 'GadgetStore',
+      category: 'Electronics',
+      quantity: 1,
+      unitPrice: 129.0,
+      purchaseDate: DateTime(2026, 12, 15),
+      isOnline: true,
+      orderId: 'ORD-5566',
+    );
+
+    final letter = ComplaintLetterBuilder.buildFromPurchase(
+      record,
+      customerName: 'Asha',
+      contactInfo: 'asha@example.com',
+      issueType: 'Defective / Damaged Product',
+      issueDetails: 'Screen stopped responding within two days.',
+      requestedResolution: 'Replacement',
+      responseDays: 5,
+      letterDate: DateTime(2026, 12, 31),
+    );
+
+    expect(letter, contains('ORD-5566'));
+    expect(letter, contains('GadgetStore'));
+    expect(letter, contains('Smart Watch'));
+    expect(letter, contains('\$129.00'));
+    expect(letter, contains('Replacement'));
+    expect(letter, contains('5 business days'));
+    expect(letter, contains('Asha'));
+  });
+
+  testWidgets('Complaint letter screen generates preview on tap',
+      (tester) async {
+    final record = PurchaseRecord(
+      id: '998877',
+      itemName: 'Water Kettle',
+      storeName: 'KitchenMart',
+      category: 'Household',
+      quantity: 1,
+      unitPrice: 28.0,
+      purchaseDate: DateTime(2026, 12, 20),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: ComplaintLetterScreen(initialPurchase: record)),
+    );
+
+    expect(find.text('Customer Complaint Letter'), findsOneWidget);
+    expect(find.text('Water Kettle'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Generate complaint letter'));
+    await tester.tap(find.text('Generate complaint letter'));
+    await tester.pump();
+
+    expect(find.text('Draft preview'), findsOneWidget);
+    expect(find.text('Copy complaint letter'), findsOneWidget);
   });
 }
