@@ -6,6 +6,7 @@ import '../utils/purchase_summary_builder.dart';
 import '../utils/receipt_formatter.dart';
 import 'consumer_laws_screen.dart';
 import 'consumer_rights_screen.dart';
+import 'expense_report_screen.dart';
 import 'monthly_history_screen.dart';
 import 'refund_policies_screen.dart';
 
@@ -276,6 +277,32 @@ class SummaryScreen extends StatelessWidget {
                   ),
                 ),
               ],
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: colors.tertiaryContainer,
+                    foregroundColor: colors.onTertiaryContainer,
+                    child: const Icon(Icons.assessment_outlined),
+                  ),
+                  title: const Text(
+                    'Shopping Expense Report',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Filter by period/channel, view net spend, and export CSV',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            ExpenseReportScreen(controller: controller),
+                      ),
+                    );
+                  },
+                ),
+              ),
               const SizedBox(height: 12),
               Card(
                 child: ListTile(

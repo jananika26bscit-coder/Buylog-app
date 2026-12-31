@@ -4,6 +4,22 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [Prompt 18] - 2026-12-31 15:27:45 IST
+
+- **Progression**: `ea8be6f` --> `feat(reports)` (bundled changelog entry to match 40-commit plan)
+- **Commit Message**: `feat(reports): add filterable shopping expense report and CSV export`
+
+### Progression Summary
+Added ExpenseReportBuilder supporting period filters (All Time, This Month, Last 30/90 Days, This Year), channel filtering, net spend after refunds, plain-text report output, and escaped CSV generation.
+Built ExpenseReportScreen with filter chips, overview banner, category bars, itemized expense list, and report/CSV preview dialogs; linked from SummaryScreen.
+Added unit and widget tests for ExpenseReportBuilder and ExpenseReportScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [Prompt 17] - 2026-12-31 15:25:30 IST
 
 - **Progression**: `da36177` --> `feat(payments)` (bundled changelog entry to match 40-commit plan)

@@ -16,6 +16,7 @@ import 'package:buylog/screens/bill_validity_screen.dart';
 import 'package:buylog/screens/complaint_letter_screen.dart';
 import 'package:buylog/screens/consumer_laws_screen.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
+import 'package:buylog/screens/expense_report_screen.dart';
 import 'package:buylog/screens/invoice_detail_screen.dart';
 import 'package:buylog/screens/invoice_organizer_screen.dart';
 import 'package:buylog/screens/monthly_history_screen.dart';
@@ -28,6 +29,7 @@ import 'package:buylog/screens/summary_screen.dart';
 import 'package:buylog/screens/warranty_record_screen.dart';
 import 'package:buylog/utils/bill_validator.dart';
 import 'package:buylog/utils/complaint_letter_builder.dart';
+import 'package:buylog/utils/expense_report_builder.dart';
 import 'package:buylog/utils/invoice_inspector.dart';
 import 'package:buylog/utils/invoice_organizer.dart';
 import 'package:buylog/utils/purchase_summary_builder.dart';
@@ -920,5 +922,78 @@ void main() {
     expect(find.text('CNF-20261231-112233'), findsWidgets);
     expect(find.text('\$79.50'), findsOneWidget);
     expect(find.text('UTR-778899'), findsOneWidget);
+  });
+
+  test('ExpenseReportBuilder filters periods, builds CSV and text report', () {
+    final records = <PurchaseRecord>[
+      PurchaseRecord(
+        id: '1',
+        itemName: 'Rice, Basmati',
+        storeName: 'FreshMart',
+        category: 'Groceries',
+        quantity: 2,
+        unitPrice: 10.0,
+        purchaseDate: DateTime(2026, 12, 20),
+      ),
+      PurchaseRecord(
+        id: '2',
+        itemName: 'Headset',
+        storeName: 'AudioHub',
+        category: 'Electronics',
+        quantity: 1,
+        unitPrice: 60.0,
+        purchaseDate: DateTime(2026, 10, 5),
+        isOnline: true,
+        orderId: 'AH-101',
+      ),
+    ];
+
+    final thisMonth = ExpenseReportBuilder.filterRecords(
+      records,
+      period: ExpensePeriod.thisMonth,
+      referenceDate: DateTime(2026, 12, 31),
+    );
+    expect(thisMonth.length, 1);
+    expect(thisMonth.single.itemName, 'Rice, Basmati');
+
+    final csv = ExpenseReportBuilder.buildCsv(records);
+    expect(csv, contains('"Rice, Basmati"'));
+    expect(csv, contains('AH-101'));
+
+    final report = ExpenseReportBuilder.buildReportText(
+      records,
+      period: ExpensePeriod.allTime,
+      refundedAmount: 10.0,
+      generatedAt: DateTime(2026, 12, 31),
+    );
+    expect(report, contains('BUYLOG EXPENSE REPORT'));
+    expect(report, contains('Gross Spend: \$80.00'));
+    expect(report, contains('Net Expense: \$70.00'));
+  });
+
+  testWidgets('Expense report screen displays totals and export actions',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final controller = PurchaseBookController();
+    await controller.addRecord(
+      PurchaseRecord(
+        id: '51',
+        itemName: 'Desk Lamp',
+        storeName: 'LightCo',
+        category: 'Household',
+        quantity: 1,
+        unitPrice: 35.0,
+        purchaseDate: DateTime(2026, 12, 25),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: ExpenseReportScreen(controller: controller)),
+    );
+
+    expect(find.text('Shopping Expense Report'), findsOneWidget);
+    expect(find.text('View report'), findsOneWidget);
+    expect(find.text('Export CSV'), findsOneWidget);
+    expect(find.text('Expense by category'), findsOneWidget);
   });
 }
