@@ -4,6 +4,22 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [Prompt 21] - 2026-12-31 15:33:45 IST
+
+- **Progression**: `dc9b4f1` --> `feat(exchange)` (bundled changelog entry to match 40-commit plan)
+- **Commit Message**: `feat(exchange): add product exchange request generator`
+
+### Progression Summary
+Added ExchangeRequestBuilder to generate structured exchange requests (EX-YYYYMMDD-XXXXXX) with reasons, replacement preferences, exchange methods, and purchase reference details.
+Built ExchangeRequestScreen with receipt pre-fill, live request preview, and clipboard copy action; linked from PurchaseReceiptScreen.
+Added unit and widget tests for ExchangeRequestBuilder and ExchangeRequestScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [Prompt 20] - 2026-12-31 15:31:45 IST
 
 - **Progression**: `d906e71` --> `feat(rights)` (bundled changelog entry to match 40-commit plan)

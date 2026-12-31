@@ -18,6 +18,7 @@ import 'package:buylog/screens/complaint_letter_screen.dart';
 import 'package:buylog/screens/consumer_laws_screen.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
 import 'package:buylog/screens/defective_rights_screen.dart';
+import 'package:buylog/screens/exchange_request_screen.dart';
 import 'package:buylog/screens/expense_report_screen.dart';
 import 'package:buylog/screens/invoice_detail_screen.dart';
 import 'package:buylog/screens/invoice_organizer_screen.dart';
@@ -32,6 +33,7 @@ import 'package:buylog/screens/warranty_record_screen.dart';
 import 'package:buylog/utils/bill_validator.dart';
 import 'package:buylog/utils/complaint_letter_builder.dart';
 import 'package:buylog/utils/defective_rights_checker.dart';
+import 'package:buylog/utils/exchange_request_builder.dart';
 import 'package:buylog/utils/expense_report_builder.dart';
 import 'package:buylog/utils/invoice_inspector.dart';
 import 'package:buylog/utils/invoice_organizer.dart';
@@ -1071,5 +1073,47 @@ void main() {
     expect(find.text('Defective Product Rights'), findsOneWidget);
     expect(find.text('CLAIM STRENGTH: STRONG'), findsOneWidget);
     expect(find.text('Applicable rights & remedies'), findsOneWidget);
+  });
+
+  test('ExchangeRequestBuilder generates formatted exchange slip', () {
+    final purchase = PurchaseRecord(
+      id: '881122',
+      itemName: 'Cotton Shirt (M)',
+      storeName: 'StyleBay',
+      category: 'Clothing',
+      quantity: 1,
+      unitPrice: 32.0,
+      purchaseDate: DateTime(2026, 12, 18),
+      isOnline: true,
+      orderId: 'SB-445566',
+    );
+
+    final slip = ExchangeRequestBuilder.buildFromPurchase(
+      purchase,
+      customerName: 'Riya',
+      requestedReplacement: 'Cotton Shirt (L)',
+      reason: 'Wrong Size / Fit',
+      requestDate: DateTime(2026, 12, 31),
+    );
+
+    expect(slip, contains('EX-20261231-445566'));
+    expect(slip, contains('StyleBay'));
+    expect(slip, contains('Cotton Shirt (L)'));
+    expect(slip, contains('Wrong Size / Fit'));
+    expect(slip, contains('Riya'));
+  });
+
+  testWidgets('Exchange request screen generates preview', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: ExchangeRequestScreen()),
+    );
+
+    expect(find.text('Product Exchange Request'), findsOneWidget);
+    await tester.ensureVisible(find.text('Generate exchange request'));
+    await tester.tap(find.text('Generate exchange request'));
+    await tester.pump();
+
+    expect(find.text('Request preview'), findsOneWidget);
+    expect(find.text('Copy exchange request'), findsOneWidget);
   });
 }

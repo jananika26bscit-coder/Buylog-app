@@ -5,6 +5,7 @@ import '../models/purchase_record.dart';
 import '../utils/receipt_formatter.dart';
 import 'bill_validity_screen.dart';
 import 'complaint_letter_screen.dart';
+import 'exchange_request_screen.dart';
 import 'invoice_detail_screen.dart';
 import 'payment_details_screen.dart';
 import 'return_record_screen.dart';
@@ -300,6 +301,19 @@ class PurchaseReceiptScreen extends StatelessWidget {
             },
             icon: const Icon(Icons.edit_document),
             label: const Text('Draft complaint letter'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      ExchangeRequestScreen(initialPurchase: record),
+                ),
+              );
+            },
+            icon: const Icon(Icons.swap_horiz_outlined),
+            label: const Text('Create exchange request'),
           ),
         ],
       ),
