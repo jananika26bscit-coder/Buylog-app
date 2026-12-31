@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/purchase_book_controller.dart';
 import 'consumer_rights_screen.dart';
+import 'purchase_receipt_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
@@ -178,6 +179,14 @@ class DashboardScreen extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  PurchaseReceiptScreen(record: record),
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ),
