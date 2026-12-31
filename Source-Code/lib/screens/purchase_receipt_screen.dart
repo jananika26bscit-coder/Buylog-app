@@ -5,6 +5,7 @@ import '../models/purchase_record.dart';
 import '../utils/receipt_formatter.dart';
 import 'bill_validity_screen.dart';
 import 'complaint_letter_screen.dart';
+import 'digital_invoice_screen.dart';
 import 'exchange_request_screen.dart';
 import 'invoice_detail_screen.dart';
 import 'lost_receipt_screen.dart';
@@ -327,6 +328,19 @@ class PurchaseReceiptScreen extends StatelessWidget {
             },
             icon: const Icon(Icons.history_edu_outlined),
             label: const Text('Lost receipt declaration'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      DigitalInvoiceScreen(initialPurchase: record),
+                ),
+              );
+            },
+            icon: const Icon(Icons.article_outlined),
+            label: const Text('Digital invoice format'),
           ),
         ],
       ),

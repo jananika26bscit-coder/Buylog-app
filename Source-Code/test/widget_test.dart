@@ -19,6 +19,7 @@ import 'package:buylog/screens/consumer_laws_screen.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
 import 'package:buylog/screens/defective_rights_screen.dart';
 import 'package:buylog/screens/delivery_tracker_screen.dart';
+import 'package:buylog/screens/digital_invoice_screen.dart';
 import 'package:buylog/screens/exchange_request_screen.dart';
 import 'package:buylog/screens/expense_report_screen.dart';
 import 'package:buylog/screens/invoice_detail_screen.dart';
@@ -35,6 +36,7 @@ import 'package:buylog/screens/warranty_record_screen.dart';
 import 'package:buylog/utils/bill_validator.dart';
 import 'package:buylog/utils/complaint_letter_builder.dart';
 import 'package:buylog/utils/defective_rights_checker.dart';
+import 'package:buylog/utils/digital_invoice_formatter.dart';
 import 'package:buylog/utils/exchange_request_builder.dart';
 import 'package:buylog/utils/expense_report_builder.dart';
 import 'package:buylog/utils/invoice_inspector.dart';
@@ -1248,5 +1250,45 @@ void main() {
 
     expect(controller.onlineRecords.single.trackingStatus, 'Shipped');
     expect(find.text('Mark Out for Delivery'), findsOneWidget);
+  });
+
+  test('DigitalInvoice formats plain text, markdown, and JSON accurately', () {
+    final record = PurchaseRecord(
+      id: '551122',
+      itemName: 'Wireless Mouse',
+      storeName: 'TechWorld',
+      category: 'Electronics',
+      quantity: 2,
+      unitPrice: 25.0,
+      purchaseDate: DateTime(2026, 12, 31),
+      orderId: 'TW-900',
+    );
+
+    final invoice = DigitalInvoiceFormatter.fromPurchase(
+      record,
+      buyerName: 'Meera',
+      taxRatePercent: 10,
+      discountAmount: 5.0,
+    );
+
+    expect(invoice.invoiceNumber, 'INV-20261231-551122');
+    expect(invoice.subtotal, 50.0);
+    expect(invoice.taxableAmount, 45.0);
+    expect(invoice.taxAmount, 4.5);
+    expect(invoice.grandTotal, 49.5);
+    expect(invoice.toPlainText(), contains('DIGITAL TAX INVOICE'));
+    expect(invoice.toMarkdown(), contains('| Wireless Mouse | 2 |'));
+    expect(invoice.toJsonString(), contains('"buylog.digital_invoice.v1"'));
+  });
+
+  testWidgets('Digital invoice screen switches output formats', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: DigitalInvoiceScreen()),
+    );
+
+    expect(find.text('Digital Invoice Format'), findsOneWidget);
+    expect(find.text('Plain Text'), findsOneWidget);
+    expect(find.text('Markdown'), findsOneWidget);
+    expect(find.text('JSON'), findsOneWidget);
   });
 }

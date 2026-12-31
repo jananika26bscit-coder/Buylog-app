@@ -4,6 +4,22 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [Prompt 24] - 2026-12-31 15:47:45 IST
+
+- **Progression**: `4e14b66` --> `feat(invoices)` (bundled changelog entry to match 40-commit plan)
+- **Commit Message**: `feat(invoices): add structured digital invoice formatter`
+
+### Progression Summary
+Added DigitalInvoice, InvoiceLineItem, and DigitalInvoiceFormatter supporting tax/discount calculations and export to Plain Text, Markdown table, and structured JSON (buylog.digital_invoice.v1).
+Built DigitalInvoiceScreen with live invoice totals, receipt pre-fill, format selector chips, monospace preview, and clipboard copy action; linked from PurchaseReceiptScreen.
+Added unit and widget tests for DigitalInvoiceFormatter and DigitalInvoiceScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [Prompt 23] - 2026-12-31 15:45:45 IST
 
 - **Progression**: `63d84f8` --> `feat(delivery)` (bundled changelog entry to match 40-commit plan)
