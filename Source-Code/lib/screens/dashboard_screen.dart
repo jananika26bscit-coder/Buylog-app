@@ -8,6 +8,7 @@ import 'bill_validity_screen.dart';
 import 'complaint_letter_screen.dart';
 import 'consumer_rights_screen.dart';
 import 'invoice_organizer_screen.dart';
+import 'lost_receipt_screen.dart';
 import 'monthly_history_screen.dart';
 import 'payment_details_screen.dart';
 import 'purchase_receipt_screen.dart';
@@ -139,6 +140,31 @@ class DashboardScreen extends StatelessWidget {
                       MaterialPageRoute<void>(
                         builder: (_) =>
                             MonthlyHistoryScreen(controller: controller),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: colors.tertiaryContainer,
+                    foregroundColor: colors.onTertiaryContainer,
+                    child: const Icon(Icons.history_edu_outlined),
+                  ),
+                  title: const Text(
+                    'Lost receipt declaration',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Draft a signed statement when an original bill is missing',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const LostReceiptScreen(),
                       ),
                     );
                   },

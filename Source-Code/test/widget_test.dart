@@ -22,6 +22,7 @@ import 'package:buylog/screens/exchange_request_screen.dart';
 import 'package:buylog/screens/expense_report_screen.dart';
 import 'package:buylog/screens/invoice_detail_screen.dart';
 import 'package:buylog/screens/invoice_organizer_screen.dart';
+import 'package:buylog/screens/lost_receipt_screen.dart';
 import 'package:buylog/screens/monthly_history_screen.dart';
 import 'package:buylog/screens/payment_confirmation_screen.dart';
 import 'package:buylog/screens/payment_details_screen.dart';
@@ -37,6 +38,7 @@ import 'package:buylog/utils/exchange_request_builder.dart';
 import 'package:buylog/utils/expense_report_builder.dart';
 import 'package:buylog/utils/invoice_inspector.dart';
 import 'package:buylog/utils/invoice_organizer.dart';
+import 'package:buylog/utils/lost_receipt_declaration_builder.dart';
 import 'package:buylog/utils/purchase_summary_builder.dart';
 import 'package:buylog/utils/receipt_formatter.dart';
 
@@ -1115,5 +1117,50 @@ void main() {
 
     expect(find.text('Request preview'), findsOneWidget);
     expect(find.text('Copy exchange request'), findsOneWidget);
+  });
+
+  test('LostReceiptDeclarationBuilder formats declaration statement', () {
+    final purchase = PurchaseRecord(
+      id: '774411',
+      itemName: 'Microwave Oven',
+      storeName: 'ElectroHub',
+      category: 'Household',
+      quantity: 1,
+      unitPrice: 110.0,
+      purchaseDate: DateTime(2026, 12, 5),
+      isOnline: true,
+      orderId: 'EH-998877',
+    );
+
+    final text = LostReceiptDeclarationBuilder.buildFromPurchase(
+      purchase,
+      declarantName: 'Kiran',
+      contactInfo: 'kiran@example.com',
+      alternateProof: 'UPI / Digital Wallet Reference',
+      purpose: 'Warranty Service Claim',
+      declarationDate: DateTime(2026, 12, 31),
+    );
+
+    expect(text, contains('LRD-20261231-998877'));
+    expect(text, contains('ElectroHub'));
+    expect(text, contains('Microwave Oven'));
+    expect(text, contains('\$110.00'));
+    expect(text, contains('Warranty Service Claim'));
+    expect(text, contains('Kiran'));
+  });
+
+  testWidgets('Lost receipt screen generates declaration preview',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: LostReceiptScreen()),
+    );
+
+    expect(find.text('Lost Receipt Declaration'), findsOneWidget);
+    await tester.ensureVisible(find.text('Generate declaration'));
+    await tester.tap(find.text('Generate declaration'));
+    await tester.pump();
+
+    expect(find.text('Declaration preview'), findsOneWidget);
+    expect(find.text('Copy declaration'), findsOneWidget);
   });
 }

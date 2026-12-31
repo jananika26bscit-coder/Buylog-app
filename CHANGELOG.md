@@ -4,6 +4,22 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [Prompt 22] - 2026-12-31 15:43:30 IST
+
+- **Progression**: `120bd21` --> `feat(receipts)` (bundled changelog entry to match 40-commit plan)
+- **Commit Message**: `feat(receipts): add lost receipt declaration generator`
+
+### Progression Summary
+Added LostReceiptDeclarationBuilder to generate signed-ready lost receipt declarations (LRD-YYYYMMDD-XXXXXX) with purchase metadata, alternate proof, purpose, and circumstance statement.
+Built LostReceiptScreen with optional receipt pre-fill, live declaration preview, and clipboard copy action; linked from DashboardScreen and PurchaseReceiptScreen.
+Added unit and widget tests for LostReceiptDeclarationBuilder and LostReceiptScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [Prompt 21] - 2026-12-31 15:33:45 IST
 
 - **Progression**: `dc9b4f1` --> `feat(exchange)` (bundled changelog entry to match 40-commit plan)

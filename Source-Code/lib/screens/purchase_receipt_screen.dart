@@ -7,6 +7,7 @@ import 'bill_validity_screen.dart';
 import 'complaint_letter_screen.dart';
 import 'exchange_request_screen.dart';
 import 'invoice_detail_screen.dart';
+import 'lost_receipt_screen.dart';
 import 'payment_details_screen.dart';
 import 'return_record_screen.dart';
 import 'warranty_record_screen.dart';
@@ -314,6 +315,18 @@ class PurchaseReceiptScreen extends StatelessWidget {
             },
             icon: const Icon(Icons.swap_horiz_outlined),
             label: const Text('Create exchange request'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => LostReceiptScreen(initialPurchase: record),
+                ),
+              );
+            },
+            icon: const Icon(Icons.history_edu_outlined),
+            label: const Text('Lost receipt declaration'),
           ),
         ],
       ),
