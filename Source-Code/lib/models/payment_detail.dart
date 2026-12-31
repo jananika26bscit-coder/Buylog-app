@@ -56,6 +56,59 @@ class PaymentDetail {
     return 'PM-$compactDate-${suffix.toUpperCase()}';
   }
 
+  String get confirmationCode => paymentCode.replaceFirst('PM-', 'CNF-');
+
+  bool get isConfirmed => status == 'Paid';
+
+  String get confirmationHeading {
+    switch (status) {
+      case 'Paid':
+        return 'PAYMENT CONFIRMED';
+      case 'Pending':
+        return 'PAYMENT PENDING';
+      case 'Refunded':
+        return 'PAYMENT REFUNDED';
+      case 'Failed':
+        return 'PAYMENT FAILED';
+      default:
+        return 'PAYMENT STATUS';
+    }
+  }
+
+  String buildConfirmationText() {
+    final buffer = StringBuffer()
+      ..writeln('==============================')
+      ..writeln('   BUYLOG $confirmationHeading')
+      ..writeln('==============================')
+      ..writeln('Confirm No  : $confirmationCode')
+      ..writeln('Payment ID  : $paymentCode')
+      ..writeln('Status      : $status')
+      ..writeln('Amount      : ${ReceiptFormatter.formatCurrency(amount)}')
+      ..writeln('Date        : ${ReceiptFormatter.formatDate(paymentDate)}')
+      ..writeln('Item        : $itemName')
+      ..writeln('Method      : $method');
+
+    if (provider.trim().isNotEmpty) {
+      buffer.writeln('Provider    : ${provider.trim()}');
+    }
+    if (maskedReference.trim().isNotEmpty) {
+      buffer.writeln('Reference   : ${maskedReference.trim()}');
+    }
+    if (transactionId.trim().isNotEmpty) {
+      buffer.writeln('Txn / UTR   : ${transactionId.trim()}');
+    }
+    if (notes.trim().isNotEmpty) {
+      buffer
+        ..writeln('------------------------------')
+        ..writeln('Notes: ${notes.trim()}');
+    }
+
+    buffer
+      ..writeln('==============================')
+      ..write('Self-logged confirmation for personal purchase tracking.');
+    return buffer.toString();
+  }
+
   String buildPlainText() {
     final buffer = StringBuffer()
       ..writeln('==============================')

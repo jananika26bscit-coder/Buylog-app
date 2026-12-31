@@ -4,6 +4,22 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [Prompt 17] - 2026-12-31 15:25:30 IST
+
+- **Progression**: `da36177` --> `feat(payments)` (bundled changelog entry to match 40-commit plan)
+- **Commit Message**: `feat(payments): add payment confirmation slip generator`
+
+### Progression Summary
+Extended PaymentDetail with confirmationCode (CNF-YYYYMMDD-XXXXXX), isConfirmed, confirmationHeading, and buildConfirmationText().
+Built PaymentConfirmationScreen with a status-aware banner, itemized payment metadata, plain-text preview dialog, and clipboard copy action; linked from PaymentDetailsScreen.
+Added a widget and assertion test for PaymentConfirmationScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [Prompt 16] - 2026-12-31 15:23:30 IST
 
 - **Progression**: `407c9e3` --> `feat(warranty)` (bundled changelog entry to match 40-commit plan)

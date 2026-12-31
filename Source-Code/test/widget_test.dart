@@ -19,6 +19,7 @@ import 'package:buylog/screens/consumer_rights_screen.dart';
 import 'package:buylog/screens/invoice_detail_screen.dart';
 import 'package:buylog/screens/invoice_organizer_screen.dart';
 import 'package:buylog/screens/monthly_history_screen.dart';
+import 'package:buylog/screens/payment_confirmation_screen.dart';
 import 'package:buylog/screens/payment_details_screen.dart';
 import 'package:buylog/screens/purchase_receipt_screen.dart';
 import 'package:buylog/screens/refund_policies_screen.dart';
@@ -888,5 +889,36 @@ void main() {
       closeTo(0.5, 0.02),
     );
     expect(warranty.elapsedProgress(referenceDate: DateTime(2027, 6, 1)), 1.0);
+  });
+
+  testWidgets('Payment confirmation screen renders code and status',
+      (tester) async {
+    final payment = PaymentDetail(
+      id: '99112233',
+      itemName: 'Bluetooth Headphones',
+      method: 'UPI',
+      provider: 'GPay',
+      maskedReference: '**** 2211',
+      transactionId: 'UTR-778899',
+      amount: 79.5,
+      paymentDate: DateTime(2026, 12, 31),
+      status: 'Paid',
+    );
+
+    expect(payment.confirmationCode, 'CNF-20261231-112233');
+    expect(payment.isConfirmed, isTrue);
+    expect(
+      payment.buildConfirmationText(),
+      contains('BUYLOG PAYMENT CONFIRMED'),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: PaymentConfirmationScreen(payment: payment)),
+    );
+
+    expect(find.text('PAYMENT CONFIRMED'), findsOneWidget);
+    expect(find.text('CNF-20261231-112233'), findsWidgets);
+    expect(find.text('\$79.50'), findsOneWidget);
+    expect(find.text('UTR-778899'), findsOneWidget);
   });
 }

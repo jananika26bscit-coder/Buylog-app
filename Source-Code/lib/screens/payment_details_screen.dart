@@ -5,6 +5,7 @@ import '../models/payment_detail.dart';
 import '../models/purchase_record.dart';
 import '../providers/payment_controller.dart';
 import '../utils/receipt_formatter.dart';
+import 'payment_confirmation_screen.dart';
 
 class PaymentDetailsScreen extends StatefulWidget {
   const PaymentDetailsScreen({
@@ -436,6 +437,20 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                                   visualDensity: VisualDensity.compact,
                                 ),
                                 const Spacer(),
+                                IconButton(
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) =>
+                                            PaymentConfirmationScreen(
+                                          payment: record,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  icon: const Icon(Icons.verified_outlined),
+                                  tooltip: 'Generate confirmation',
+                                ),
                                 IconButton(
                                   onPressed: () => _copyPayment(record),
                                   icon: const Icon(Icons.copy_outlined),
