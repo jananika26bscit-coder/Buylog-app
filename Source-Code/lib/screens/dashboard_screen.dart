@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/purchase_book_controller.dart';
+import '../providers/return_controller.dart';
 import '../providers/warranty_controller.dart';
 import 'bill_validity_screen.dart';
 import 'consumer_rights_screen.dart';
 import 'invoice_organizer_screen.dart';
 import 'monthly_history_screen.dart';
 import 'purchase_receipt_screen.dart';
+import 'return_record_screen.dart';
 import 'warranty_record_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -14,12 +16,14 @@ class DashboardScreen extends StatelessWidget {
     super.key,
     required this.controller,
     this.warrantyController,
+    this.returnController,
     required this.onAddPurchase,
     required this.onViewRecords,
   });
 
   final PurchaseBookController controller;
   final WarrantyController? warrantyController;
+  final ReturnController? returnController;
   final VoidCallback onAddPurchase;
   final VoidCallback onViewRecords;
 
@@ -156,6 +160,33 @@ class DashboardScreen extends StatelessWidget {
                       MaterialPageRoute<void>(
                         builder: (_) =>
                             InvoiceOrganizerScreen(controller: controller),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: colors.secondaryContainer,
+                    foregroundColor: colors.onSecondaryContainer,
+                    child: const Icon(Icons.assignment_return_outlined),
+                  ),
+                  title: const Text(
+                    'Product return records',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Log returns, refund methods, RMA notes, and status',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ReturnRecordScreen(
+                          controller: returnController,
+                        ),
                       ),
                     );
                   },

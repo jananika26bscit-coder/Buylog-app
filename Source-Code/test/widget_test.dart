@@ -5,8 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:buylog/app.dart';
 import 'package:buylog/models/monthly_summary.dart';
 import 'package:buylog/models/purchase_record.dart';
+import 'package:buylog/models/return_record.dart';
 import 'package:buylog/models/warranty_record.dart';
 import 'package:buylog/providers/purchase_book_controller.dart';
+import 'package:buylog/providers/return_controller.dart';
 import 'package:buylog/providers/warranty_controller.dart';
 import 'package:buylog/screens/bill_validity_screen.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
@@ -14,6 +16,7 @@ import 'package:buylog/screens/invoice_organizer_screen.dart';
 import 'package:buylog/screens/monthly_history_screen.dart';
 import 'package:buylog/screens/purchase_receipt_screen.dart';
 import 'package:buylog/screens/refund_policies_screen.dart';
+import 'package:buylog/screens/return_record_screen.dart';
 import 'package:buylog/screens/warranty_record_screen.dart';
 import 'package:buylog/utils/bill_validator.dart';
 import 'package:buylog/utils/invoice_organizer.dart';
@@ -521,5 +524,69 @@ void main() {
     expect(find.text('Return & Refund Windows'), findsOneWidget);
     expect(find.text('Refund Methods & Timelines'), findsOneWidget);
     expect(find.text('Non-Refundable Items'), findsOneWidget);
+  });
+
+  test('ReturnRecord serializes and ReturnController tracks refunds', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final record = ReturnRecord(
+      id: '60000123456',
+      purchaseId: 'p-10',
+      itemName: 'Wireless Earbuds',
+      storeName: 'SoundMart',
+      returnDate: DateTime(2026, 12, 31),
+      reason: 'Defective / Damaged',
+      refundMethod: 'Original Payment Method',
+      refundAmount: 55.0,
+      trackingNote: 'RMA-442',
+    );
+
+    expect(record.returnCode, 'RT-20261231-123456');
+    expect(record.isOpen, isTrue);
+
+    final decoded = ReturnRecord.fromJson(record.toJson());
+    expect(decoded.trackingNote, 'RMA-442');
+    expect(decoded.refundAmount, 55.0);
+
+    final slip = record.buildPlainText();
+    expect(slip, contains('BUYLOG RETURN RECORD'));
+    expect(slip, contains('\$55.00'));
+
+    final controller = ReturnController();
+    await controller.addRecord(record);
+    expect(controller.openCount, 1);
+    expect(controller.pendingRefundAmount, 55.0);
+    expect(controller.totalRefunded, 0.0);
+
+    await controller.updateRecord(record.copyWith(status: 'Refunded'));
+    expect(controller.openCount, 0);
+    expect(controller.totalRefunded, 55.0);
+  });
+
+  testWidgets('Return record screen prefills from purchase record',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final purchase = PurchaseRecord(
+      id: '700001',
+      itemName: 'Jacket',
+      storeName: 'WearWell',
+      category: 'Clothing',
+      quantity: 1,
+      unitPrice: 65.0,
+      purchaseDate: DateTime(2026, 12, 20),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ReturnRecordScreen(
+          controller: ReturnController(),
+          initialPurchase: purchase,
+        ),
+      ),
+    );
+
+    expect(find.text('Product Return Records'), findsOneWidget);
+    expect(find.text('Jacket'), findsOneWidget);
+    expect(find.text('WearWell'), findsOneWidget);
+    expect(find.text('65.00'), findsOneWidget);
   });
 }

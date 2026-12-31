@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'providers/purchase_book_controller.dart';
+import 'providers/return_controller.dart';
 import 'providers/warranty_controller.dart';
 import 'screens/add_purchase_screen.dart';
 import 'screens/dashboard_screen.dart';
@@ -19,6 +20,7 @@ class _BuyLogAppState extends State<BuyLogApp> {
   final ThemeMode _themeMode = ThemeMode.system;
   late final PurchaseBookController _controller;
   late final WarrantyController _warrantyController;
+  late final ReturnController _returnController;
   int _selectedIndex = 0;
 
   @override
@@ -26,12 +28,14 @@ class _BuyLogAppState extends State<BuyLogApp> {
     super.initState();
     _controller = PurchaseBookController()..loadRecords();
     _warrantyController = WarrantyController()..loadRecords();
+    _returnController = ReturnController()..loadRecords();
   }
 
   @override
   void dispose() {
     _controller.dispose();
     _warrantyController.dispose();
+    _returnController.dispose();
     super.dispose();
   }
 
@@ -45,6 +49,7 @@ class _BuyLogAppState extends State<BuyLogApp> {
       DashboardScreen(
         controller: _controller,
         warrantyController: _warrantyController,
+        returnController: _returnController,
         onAddPurchase: () => _openTab(2),
         onViewRecords: () => _openTab(1),
       ),
