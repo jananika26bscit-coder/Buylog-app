@@ -7,6 +7,7 @@ import '../providers/warranty_controller.dart';
 import 'bill_validity_screen.dart';
 import 'complaint_letter_screen.dart';
 import 'consumer_rights_screen.dart';
+import 'delivery_tracker_screen.dart';
 import 'invoice_organizer_screen.dart';
 import 'lost_receipt_screen.dart';
 import 'monthly_history_screen.dart';
@@ -165,6 +166,34 @@ class DashboardScreen extends StatelessWidget {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => const LostReceiptScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: colors.primaryContainer,
+                    foregroundColor: colors.onPrimaryContainer,
+                    child: const Icon(Icons.local_shipping_outlined),
+                  ),
+                  title: const Text(
+                    'Delivery & order tracker',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    controller.pendingOnlineDeliveries > 0
+                        ? '${controller.pendingOnlineDeliveries} pending deliveries • track stages and order IDs'
+                        : 'Track online order IDs, platforms, and delivery status',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            DeliveryTrackerScreen(controller: controller),
                       ),
                     );
                   },

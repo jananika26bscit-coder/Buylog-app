@@ -18,6 +18,7 @@ import 'package:buylog/screens/complaint_letter_screen.dart';
 import 'package:buylog/screens/consumer_laws_screen.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
 import 'package:buylog/screens/defective_rights_screen.dart';
+import 'package:buylog/screens/delivery_tracker_screen.dart';
 import 'package:buylog/screens/exchange_request_screen.dart';
 import 'package:buylog/screens/expense_report_screen.dart';
 import 'package:buylog/screens/invoice_detail_screen.dart';
@@ -39,6 +40,7 @@ import 'package:buylog/utils/expense_report_builder.dart';
 import 'package:buylog/utils/invoice_inspector.dart';
 import 'package:buylog/utils/invoice_organizer.dart';
 import 'package:buylog/utils/lost_receipt_declaration_builder.dart';
+import 'package:buylog/utils/order_tracker.dart';
 import 'package:buylog/utils/purchase_summary_builder.dart';
 import 'package:buylog/utils/receipt_formatter.dart';
 
@@ -1162,5 +1164,89 @@ void main() {
 
     expect(find.text('Declaration preview'), findsOneWidget);
     expect(find.text('Copy declaration'), findsOneWidget);
+  });
+
+  test('OrderTracker computes stages, progress, and filters', () {
+    final orders = <PurchaseRecord>[
+      PurchaseRecord(
+        id: '1',
+        itemName: 'Laptop Bag',
+        storeName: 'BagCo',
+        category: 'Other',
+        quantity: 1,
+        unitPrice: 40.0,
+        purchaseDate: DateTime(2026, 12, 28),
+        isOnline: true,
+        platform: 'Amazon',
+        orderId: 'AMZ-111',
+        trackingStatus: 'Shipped',
+      ),
+      PurchaseRecord(
+        id: '2',
+        itemName: 'Phone Case',
+        storeName: 'CaseShop',
+        category: 'Electronics',
+        quantity: 1,
+        unitPrice: 15.0,
+        purchaseDate: DateTime(2026, 12, 20),
+        isOnline: true,
+        platform: 'Flipkart',
+        orderId: 'FK-222',
+        trackingStatus: 'Delivered',
+      ),
+      PurchaseRecord(
+        id: '3',
+        itemName: 'Milk',
+        storeName: 'Corner Store',
+        category: 'Groceries',
+        quantity: 1,
+        unitPrice: 3.0,
+        purchaseDate: DateTime(2026, 12, 30),
+        isOnline: false,
+      ),
+    ];
+
+    expect(OrderTracker.nextStage('Shipped'), 'Out for Delivery');
+    expect(OrderTracker.nextStage('Delivered'), isNull);
+    expect(OrderTracker.progressForStatus('Shipped'), 0.5);
+    expect(OrderTracker.pendingCount(orders), 1);
+
+    final pending = OrderTracker.filterOrders(orders, statusFilter: 'Pending');
+    expect(pending.length, 1);
+    expect(pending.single.orderId, 'AMZ-111');
+  });
+
+  testWidgets('Delivery tracker screen advances order status', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final controller = PurchaseBookController();
+    await controller.addRecord(
+      PurchaseRecord(
+        id: '100',
+        itemName: 'Tablet Stand',
+        storeName: 'DeskGear',
+        category: 'Electronics',
+        quantity: 1,
+        unitPrice: 24.0,
+        purchaseDate: DateTime(2026, 12, 29),
+        isOnline: true,
+        platform: 'Amazon',
+        orderId: 'ORD-500',
+        trackingStatus: 'Ordered',
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: DeliveryTrackerScreen(controller: controller)),
+    );
+
+    expect(find.text('Delivery & Order Tracker'), findsOneWidget);
+    expect(find.text('Order ID: ORD-500'), findsOneWidget);
+    expect(find.text('Mark Shipped'), findsOneWidget);
+
+    await tester.tap(find.text('Mark Shipped'));
+    await tester.pumpAndSettle();
+
+    expect(controller.onlineRecords.single.trackingStatus, 'Shipped');
+    expect(find.text('Mark Out for Delivery'), findsOneWidget);
   });
 }
