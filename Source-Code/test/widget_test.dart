@@ -6,9 +6,11 @@ import 'package:buylog/app.dart';
 import 'package:buylog/models/monthly_summary.dart';
 import 'package:buylog/models/purchase_record.dart';
 import 'package:buylog/providers/purchase_book_controller.dart';
+import 'package:buylog/screens/bill_validity_screen.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
 import 'package:buylog/screens/monthly_history_screen.dart';
 import 'package:buylog/screens/purchase_receipt_screen.dart';
+import 'package:buylog/utils/bill_validator.dart';
 import 'package:buylog/utils/receipt_formatter.dart';
 
 void main() {
@@ -252,5 +254,69 @@ void main() {
     expect(find.text('November 2026'), findsOneWidget);
     expect(find.text('\$45.00'), findsOneWidget);
     expect(find.text('\$17.00'), findsOneWidget);
+  });
+
+  test('BillValidator flags mismatches and validates matching bills', () {
+    final valid = BillValidator.validate(
+      sellerName: 'FreshMart',
+      billNumber: 'INV-2026-009',
+      billDate: DateTime(2026, 12, 30),
+      quantity: 2,
+      unitPrice: 10.0,
+      taxAmount: 2.0,
+      discountAmount: 1.0,
+      declaredTotal: 21.0,
+      referenceDate: DateTime(2026, 12, 31),
+    );
+    expect(valid.isValid, isTrue);
+    expect(valid.statusLabel, 'Valid');
+    expect(valid.score, 100);
+
+    final invalid = BillValidator.validate(
+      sellerName: 'FreshMart',
+      billNumber: 'INV-2026-010',
+      billDate: DateTime(2027, 1, 5),
+      quantity: 2,
+      unitPrice: 10.0,
+      declaredTotal: 25.0,
+      referenceDate: DateTime(2026, 12, 31),
+    );
+    expect(invalid.isValid, isFalse);
+    expect(invalid.statusLabel, 'Invalid');
+    expect(invalid.errorCount, greaterThanOrEqualTo(2));
+
+    final onlineWarning = BillValidator.validate(
+      sellerName: 'WebShop',
+      billNumber: 'ORD-2026-11',
+      billDate: DateTime(2026, 12, 30),
+      quantity: 1,
+      unitPrice: 15.0,
+      declaredTotal: 15.0,
+      isOnline: true,
+      referenceDate: DateTime(2026, 12, 31),
+    );
+    expect(onlineWarning.isValid, isTrue);
+    expect(onlineWarning.statusLabel, 'Needs Review');
+    expect(onlineWarning.warningCount, 1);
+  });
+
+  testWidgets('Bill validity screen shows report for prefilled record',
+      (tester) async {
+    final record = PurchaseRecord(
+      id: '170000889900',
+      itemName: 'Electric Kettle',
+      storeName: 'HomeAppliances',
+      category: 'Household',
+      quantity: 1,
+      unitPrice: 35.0,
+      purchaseDate: DateTime(2026, 12, 29),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: BillValidityScreen(initialRecord: record)),
+    );
+
+    expect(find.text('Bill Validity Checker'), findsOneWidget);
+    expect(find.text('Result: Valid (100/100)'), findsOneWidget);
   });
 }
