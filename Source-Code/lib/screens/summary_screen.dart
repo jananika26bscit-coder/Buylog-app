@@ -1,6 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/purchase_book_controller.dart';
+import '../utils/purchase_summary_builder.dart';
+import '../utils/receipt_formatter.dart';
 import 'consumer_rights_screen.dart';
 import 'monthly_history_screen.dart';
 import 'refund_policies_screen.dart';
@@ -10,51 +13,108 @@ class SummaryScreen extends StatelessWidget {
 
   final PurchaseBookController controller;
 
+  Future<void> _copySummary(BuildContext context, String reportText) async {
+    await Clipboard.setData(ClipboardData(text: reportText));
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Purchase summary copied to clipboard')),
+      );
+    }
+  }
+
+  void _showSummaryDialog(BuildContext context, String reportText) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Generated Purchase Summary'),
+          content: SingleChildScrollView(
+            child: SelectableText(
+              reportText,
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Close'),
+            ),
+            FilledButton.icon(
+              onPressed: () async {
+                await _copySummary(dialogContext, reportText);
+                if (dialogContext.mounted) {
+                  Navigator.of(dialogContext).pop();
+                }
+              },
+              icon: const Icon(Icons.copy_outlined),
+              label: const Text('Copy'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Record Summary')),
+      appBar: AppBar(
+        title: const Text('Record Summary'),
+        actions: [
+          IconButton(
+            tooltip: 'Generate summary report',
+            icon: const Icon(Icons.description_outlined),
+            onPressed: () {
+              final report = PurchaseSummaryBuilder.build(controller.records);
+              _showSummaryDialog(context, report.buildPlainText());
+            },
+          ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: controller,
         builder: (context, _) {
+          final report = PurchaseSummaryBuilder.build(controller.records);
+          final reportText = report.buildPlainText();
+
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
               _SummaryMetricCard(
                 icon: Icons.account_balance_wallet_outlined,
                 label: 'Total recorded spend',
-                value: '\$${controller.totalSpent.toStringAsFixed(2)}',
+                value: ReceiptFormatter.formatCurrency(report.totalSpent),
                 accentColor: colors.primary,
               ),
               const SizedBox(height: 12),
               _SummaryMetricCard(
                 icon: Icons.receipt_long_outlined,
                 label: 'Purchase entries',
-                value: '${controller.totalEntries}',
+                value: '${report.totalEntries}',
                 accentColor: colors.secondary,
               ),
               const SizedBox(height: 12),
               _SummaryMetricCard(
                 icon: Icons.inventory_2_outlined,
                 label: 'Total units purchased',
-                value: '${controller.totalItems}',
+                value: '${report.totalUnits}',
                 accentColor: colors.tertiary,
               ),
               const SizedBox(height: 12),
               _SummaryMetricCard(
                 icon: Icons.trending_up_outlined,
                 label: 'Average entry value',
-                value: '\$${controller.averagePurchase.toStringAsFixed(2)}',
+                value: ReceiptFormatter.formatCurrency(report.averageSpent),
                 accentColor: colors.primary,
               ),
               const SizedBox(height: 12),
               _SummaryMetricCard(
                 icon: Icons.language_outlined,
-                label: 'Online spend (${controller.onlineEntries} orders)',
-                value: '\$${controller.onlineSpent.toStringAsFixed(2)}',
+                label: 'Online spend (${report.onlineCount} orders)',
+                value: ReceiptFormatter.formatCurrency(report.onlineSpent),
                 accentColor: colors.secondary,
               ),
               const SizedBox(height: 12),
@@ -64,6 +124,157 @@ class SummaryScreen extends StatelessWidget {
                 value: '${controller.pendingOnlineDeliveries}',
                 accentColor: colors.tertiary,
               ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => _showSummaryDialog(context, reportText),
+                      icon: const Icon(Icons.description_outlined),
+                      label: const Text('Generate report'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _copySummary(context, reportText),
+                      icon: const Icon(Icons.copy_outlined),
+                      label: const Text('Copy summary'),
+                    ),
+                  ),
+                ],
+              ),
+              if (report.highestPurchase != null) ...[
+                const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Spend highlights',
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Highest: ${report.highestPurchase!.itemName} (${ReceiptFormatter.formatCurrency(report.highestPurchase!.totalAmount)})',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        if (report.lowestPurchase != null)
+                          Text(
+                            'Lowest: ${report.lowestPurchase!.itemName} (${ReceiptFormatter.formatCurrency(report.lowestPurchase!.totalAmount)})',
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        Text(
+                          'In-store: ${report.inStoreCount} (${ReceiptFormatter.formatCurrency(report.inStoreSpent)})',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              if (report.categoryBreakdown.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Category breakdown',
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 12),
+                        ...report.categoryBreakdown.map(
+                          (item) => Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      '${item.label} (${item.count})',
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${ReceiptFormatter.formatCurrency(item.amount)} (${(item.share * 100).round()}%)',
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                        color: colors.primary,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(4),
+                                  child: LinearProgressIndicator(
+                                    value: item.share.clamp(0.0, 1.0),
+                                    minHeight: 6,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              if (report.topStores.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Top stores',
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 8),
+                        ...report.topStores.map(
+                          (store) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    '${store.label} (${store.count}x)',
+                                    style: theme.textTheme.bodyMedium,
+                                  ),
+                                ),
+                                Text(
+                                  ReceiptFormatter.formatCurrency(store.amount),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               Card(
                 child: ListTile(

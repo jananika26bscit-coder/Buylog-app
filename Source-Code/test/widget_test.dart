@@ -20,9 +20,11 @@ import 'package:buylog/screens/payment_details_screen.dart';
 import 'package:buylog/screens/purchase_receipt_screen.dart';
 import 'package:buylog/screens/refund_policies_screen.dart';
 import 'package:buylog/screens/return_record_screen.dart';
+import 'package:buylog/screens/summary_screen.dart';
 import 'package:buylog/screens/warranty_record_screen.dart';
 import 'package:buylog/utils/bill_validator.dart';
 import 'package:buylog/utils/invoice_organizer.dart';
+import 'package:buylog/utils/purchase_summary_builder.dart';
 import 'package:buylog/utils/receipt_formatter.dart';
 
 void main() {
@@ -646,5 +648,81 @@ void main() {
     expect(find.textContaining('Never enter full card numbers'), findsOneWidget);
     expect(find.text('Power Bank'), findsOneWidget);
     expect(find.text('30.00'), findsOneWidget);
+  });
+
+  test('PurchaseSummaryBuilder computes breakdowns and plain-text report', () {
+    final records = <PurchaseRecord>[
+      PurchaseRecord(
+        id: '1',
+        itemName: 'Laptop Stand',
+        storeName: 'TechHub',
+        category: 'Electronics',
+        quantity: 1,
+        unitPrice: 50.0,
+        purchaseDate: DateTime(2026, 12, 10),
+        isOnline: true,
+      ),
+      PurchaseRecord(
+        id: '2',
+        itemName: 'Rice Bag',
+        storeName: 'FreshMart',
+        category: 'Groceries',
+        quantity: 2,
+        unitPrice: 12.5,
+        purchaseDate: DateTime(2026, 12, 15),
+      ),
+      PurchaseRecord(
+        id: '3',
+        itemName: 'USB Cable',
+        storeName: 'TechHub',
+        category: 'Electronics',
+        quantity: 2,
+        unitPrice: 12.5,
+        purchaseDate: DateTime(2026, 12, 20),
+        isOnline: true,
+      ),
+    ];
+
+    final report = PurchaseSummaryBuilder.build(records);
+    expect(report.totalEntries, 3);
+    expect(report.totalUnits, 5);
+    expect(report.totalSpent, 100.0);
+    expect(report.onlineCount, 2);
+    expect(report.onlineSpent, 75.0);
+    expect(report.inStoreCount, 1);
+    expect(report.highestPurchase?.itemName, 'Laptop Stand');
+    expect(report.categoryBreakdown.first.label, 'Electronics');
+    expect(report.topStores.first.label, 'TechHub');
+
+    final text = report.buildPlainText(generatedAt: DateTime(2026, 12, 31));
+    expect(text, contains('BUYLOG PURCHASE SUMMARY'));
+    expect(text, contains('Electronics: \$75.00'));
+    expect(text, contains('TechHub: \$75.00'));
+  });
+
+  testWidgets('Summary screen displays category breakdown and report actions',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final controller = PurchaseBookController();
+    await controller.addRecord(
+      PurchaseRecord(
+        id: '11',
+        itemName: 'Coffee Maker',
+        storeName: 'HomeZone',
+        category: 'Household',
+        quantity: 1,
+        unitPrice: 60.0,
+        purchaseDate: DateTime(2026, 12, 29),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: SummaryScreen(controller: controller)),
+    );
+
+    expect(find.text('Generate report'), findsOneWidget);
+    expect(find.text('Copy summary'), findsOneWidget);
+    expect(find.text('Category breakdown'), findsOneWidget);
+    expect(find.text('Top stores'), findsOneWidget);
   });
 }
