@@ -17,6 +17,7 @@ import 'package:buylog/screens/category_receipts_screen.dart';
 import 'package:buylog/screens/complaint_letter_screen.dart';
 import 'package:buylog/screens/consumer_laws_screen.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
+import 'package:buylog/screens/defective_rights_screen.dart';
 import 'package:buylog/screens/expense_report_screen.dart';
 import 'package:buylog/screens/invoice_detail_screen.dart';
 import 'package:buylog/screens/invoice_organizer_screen.dart';
@@ -30,6 +31,7 @@ import 'package:buylog/screens/summary_screen.dart';
 import 'package:buylog/screens/warranty_record_screen.dart';
 import 'package:buylog/utils/bill_validator.dart';
 import 'package:buylog/utils/complaint_letter_builder.dart';
+import 'package:buylog/utils/defective_rights_checker.dart';
 import 'package:buylog/utils/expense_report_builder.dart';
 import 'package:buylog/utils/invoice_inspector.dart';
 import 'package:buylog/utils/invoice_organizer.dart';
@@ -1034,5 +1036,40 @@ void main() {
     expect(find.text('Health'), findsOneWidget);
     expect(find.text('Transport'), findsOneWidget);
     expect(find.text('1 receipt • 60% of total'), findsOneWidget);
+  });
+
+  test('DefectiveRightsChecker evaluates safety hazards and escalations', () {
+    final safety = DefectiveRightsChecker.evaluate(
+      defectType: DefectType.safetyHazard,
+      daysSincePurchase: 45,
+      hasReceipt: true,
+      inWarranty: true,
+      isOnline: true,
+      sellerRefused: true,
+    );
+    expect(safety.claimStrength, 'Strong');
+    expect(safety.remedies.first.priority, 'Urgent');
+    expect(safety.headline, 'Escalation options available');
+
+    final weak = DefectiveRightsChecker.evaluate(
+      defectType: DefectType.manufacturingDefect,
+      daysSincePurchase: 200,
+      hasReceipt: false,
+      inWarranty: false,
+      isOnline: false,
+      sellerRefused: false,
+    );
+    expect(weak.claimStrength, 'Needs Evidence');
+  });
+
+  testWidgets('Defective product rights screen shows assessment',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: DefectiveRightsScreen()),
+    );
+
+    expect(find.text('Defective Product Rights'), findsOneWidget);
+    expect(find.text('CLAIM STRENGTH: STRONG'), findsOneWidget);
+    expect(find.text('Applicable rights & remedies'), findsOneWidget);
   });
 }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/consumer_right.dart';
 import 'consumer_laws_screen.dart';
+import 'defective_rights_screen.dart';
 import 'refund_policies_screen.dart';
 
 class ConsumerRightsScreen extends StatelessWidget {
@@ -163,6 +164,31 @@ class ConsumerRightsScreen extends StatelessWidget {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const ConsumerLawsScreen(),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: colors.errorContainer,
+                foregroundColor: colors.onErrorContainer,
+                child: const Icon(Icons.report_problem_outlined),
+              ),
+              title: const Text(
+                'Defective Product Rights Checker',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'Check remedies and escalation steps for faulty goods',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const DefectiveRightsScreen(),
                   ),
                 );
               },

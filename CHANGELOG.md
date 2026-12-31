@@ -4,6 +4,22 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [Prompt 20] - 2026-12-31 15:31:45 IST
+
+- **Progression**: `d906e71` --> `feat(rights)` (bundled changelog entry to match 40-commit plan)
+- **Commit Message**: `feat(rights): add defective product rights checker`
+
+### Progression Summary
+Added DefectiveRightsChecker to evaluate claim strength, applicable consumer remedies, and step-by-step guidance based on defect type, elapsed days, receipt/warranty status, online channel, and seller refusal.
+Built DefectiveRightsScreen with interactive toggles, remedy cards, recommended next steps, and shortcuts to ComplaintLetterScreen and ReturnRecordScreen; linked from ConsumerRightsScreen.
+Added unit and widget tests for DefectiveRightsChecker and DefectiveRightsScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [Prompt 19] - 2026-12-31 15:29:45 IST
 
 - **Progression**: `3ff0c64` --> `feat(categories)` (bundled changelog entry to match 40-commit plan)
