@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [fa9bd06] - 2026-12-31 14:59:42 IST
+
+- **Progression**: `80b3c43` --> `fa9bd06`
+- **Old Commit Hash**: `80b3c43`
+- **New Commit Hash**: `fa9bd06`
+- **Timestamp (IST)**: `2026-12-31 14:59:42 IST`
+- **Commit Message**: `feat(refunds): add refund policies guide screen`
+
+### Progression Summary
+Added RefundPolicyTopic model covering seven core refund policy areas (return windows, partial refunds/fees, methods/timelines, exclusions, defective items, online cancellations, and proof of purchase).
+Built RefundPoliciesScreen with an overview banner, expandable topic cards, BuyLog buyer tips, and a general policy disclaimer.
+Linked RefundPoliciesScreen from both ConsumerRightsScreen and SummaryScreen.
+Added a widget test verifying RefundPoliciesScreen topics; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [e449a54] - 2026-12-31 14:57:37 IST
 
 - **Progression**: `3dc643a` --> `e449a54`
