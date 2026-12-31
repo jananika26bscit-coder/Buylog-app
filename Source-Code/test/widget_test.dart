@@ -8,9 +8,11 @@ import 'package:buylog/models/purchase_record.dart';
 import 'package:buylog/providers/purchase_book_controller.dart';
 import 'package:buylog/screens/bill_validity_screen.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
+import 'package:buylog/screens/invoice_organizer_screen.dart';
 import 'package:buylog/screens/monthly_history_screen.dart';
 import 'package:buylog/screens/purchase_receipt_screen.dart';
 import 'package:buylog/utils/bill_validator.dart';
+import 'package:buylog/utils/invoice_organizer.dart';
 import 'package:buylog/utils/receipt_formatter.dart';
 
 void main() {
@@ -318,5 +320,102 @@ void main() {
 
     expect(find.text('Bill Validity Checker'), findsOneWidget);
     expect(find.text('Result: Valid (100/100)'), findsOneWidget);
+  });
+
+  test('InvoiceOrganizer filters, sorts, and groups shopping invoices', () {
+    final records = <PurchaseRecord>[
+      PurchaseRecord(
+        id: '100001',
+        itemName: 'Running Shoes',
+        storeName: 'SportHub',
+        category: 'Clothing',
+        quantity: 1,
+        unitPrice: 60.0,
+        purchaseDate: DateTime(2026, 12, 10),
+        isOnline: true,
+        orderId: 'SP-99',
+      ),
+      PurchaseRecord(
+        id: '100002',
+        itemName: 'Pasta Pack',
+        storeName: 'FreshMart',
+        category: 'Groceries',
+        quantity: 2,
+        unitPrice: 5.0,
+        purchaseDate: DateTime(2026, 12, 20),
+      ),
+      PurchaseRecord(
+        id: '100003',
+        itemName: 'Winter Jacket',
+        storeName: 'SportHub',
+        category: 'Clothing',
+        quantity: 1,
+        unitPrice: 90.0,
+        purchaseDate: DateTime(2026, 11, 5),
+      ),
+    ];
+
+    final byOrder = InvoiceOrganizer.filterAndSort(records, query: 'SP-99');
+    expect(byOrder.length, 1);
+    expect(byOrder.single.itemName, 'Running Shoes');
+
+    final highestFirst = InvoiceOrganizer.filterAndSort(
+      records,
+      sortBy: InvoiceSortBy.highestAmount,
+    );
+    expect(highestFirst.first.itemName, 'Winter Jacket');
+
+    final byStore = InvoiceOrganizer.groupInvoices(
+      records,
+      groupBy: InvoiceGroupBy.store,
+    );
+    expect(byStore.first.title, 'SportHub');
+    expect(byStore.first.count, 2);
+    expect(byStore.first.totalAmount, 150.0);
+
+    final byChannel = InvoiceOrganizer.groupInvoices(
+      records,
+      groupBy: InvoiceGroupBy.channel,
+    );
+    expect(byChannel.map((f) => f.title), contains('Online Orders'));
+    expect(byChannel.map((f) => f.title), contains('In-store Receipts'));
+  });
+
+  testWidgets('Invoice organizer screen displays folders and counts',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final controller = PurchaseBookController();
+    await controller.addRecord(
+      PurchaseRecord(
+        id: '200001',
+        itemName: 'Blender',
+        storeName: 'HomeMart',
+        category: 'Household',
+        quantity: 1,
+        unitPrice: 40.0,
+        purchaseDate: DateTime(2026, 12, 18),
+      ),
+    );
+    await controller.addRecord(
+      PurchaseRecord(
+        id: '200002',
+        itemName: 'Headphones',
+        storeName: 'AudioShop',
+        category: 'Electronics',
+        quantity: 1,
+        unitPrice: 75.0,
+        purchaseDate: DateTime(2026, 12, 22),
+        isOnline: true,
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: InvoiceOrganizerScreen(controller: controller)),
+    );
+
+    expect(find.text('Shopping Invoices'), findsOneWidget);
+    expect(find.text('2 invoices in 2 folders'), findsOneWidget);
+    expect(find.text('Household'), findsOneWidget);
+    expect(find.text('Electronics'), findsOneWidget);
   });
 }

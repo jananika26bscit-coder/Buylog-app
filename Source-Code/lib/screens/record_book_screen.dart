@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/purchase_record.dart';
 import '../providers/purchase_book_controller.dart';
 import '../utils/receipt_formatter.dart';
+import 'invoice_organizer_screen.dart';
 import 'purchase_receipt_screen.dart';
 
 enum _RecordFilter { all, online, inStore }
@@ -77,6 +78,20 @@ class _RecordBookScreenState extends State<RecordBookScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Purchase Record Book'),
+        actions: [
+          IconButton(
+            tooltip: 'Organize invoices',
+            icon: const Icon(Icons.folder_copy_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      InvoiceOrganizerScreen(controller: widget.controller),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: widget.onAddPressed,
