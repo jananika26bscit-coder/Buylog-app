@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/purchase_book_controller.dart';
+import 'consumer_rights_screen.dart';
 
 class SummaryScreen extends StatelessWidget {
   const SummaryScreen({super.key, required this.controller});
@@ -47,7 +48,32 @@ class SummaryScreen extends StatelessWidget {
                 value: '\$${controller.averagePurchase.toStringAsFixed(2)}',
                 accentColor: colors.primary,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: colors.secondaryContainer,
+                    foregroundColor: colors.onSecondaryContainer,
+                    child: const Icon(Icons.gavel_outlined),
+                  ),
+                  title: const Text(
+                    'Consumer Purchase Rights Guide',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Safety, billing clarity, warranties, and redressal',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ConsumerRightsScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
