@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/purchase_book_controller.dart';
 import '../utils/invoice_organizer.dart';
 import '../utils/receipt_formatter.dart';
+import 'invoice_detail_screen.dart';
 import 'purchase_receipt_screen.dart';
 
 class InvoiceOrganizerScreen extends StatefulWidget {
@@ -207,13 +208,36 @@ class _InvoiceOrganizerScreenState extends State<InvoiceOrganizerScreen> {
                                   subtitle: Text(
                                     '$invoiceNo • ${record.storeName} • ${ReceiptFormatter.formatDate(record.purchaseDate)}',
                                   ),
-                                  trailing: Text(
-                                    ReceiptFormatter.formatCurrency(
-                                      record.totalAmount,
-                                    ),
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                  trailing: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        ReceiptFormatter.formatCurrency(
+                                          record.totalAmount,
+                                        ),
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Inspect invoice details',
+                                        icon: const Icon(
+                                          Icons.fact_check_outlined,
+                                          size: 20,
+                                        ),
+                                        onPressed: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute<void>(
+                                              builder: (_) =>
+                                                  InvoiceDetailScreen(
+                                                record: record,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ],
                                   ),
                                   onTap: () {
                                     Navigator.of(context).push(

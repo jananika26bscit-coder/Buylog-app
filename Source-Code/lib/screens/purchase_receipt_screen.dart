@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/purchase_record.dart';
 import '../utils/receipt_formatter.dart';
 import 'bill_validity_screen.dart';
+import 'invoice_detail_screen.dart';
 import 'payment_details_screen.dart';
 import 'return_record_screen.dart';
 import 'warranty_record_screen.dart';
@@ -223,6 +224,18 @@ class PurchaseReceiptScreen extends StatelessWidget {
             onPressed: () => _showPlainTextDialog(context, plainText),
             icon: const Icon(Icons.text_snippet_outlined),
             label: const Text('Preview plain-text receipt'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => InvoiceDetailScreen(record: record),
+                ),
+              );
+            },
+            icon: const Icon(Icons.fact_check_outlined),
+            label: const Text('Inspect invoice details'),
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(

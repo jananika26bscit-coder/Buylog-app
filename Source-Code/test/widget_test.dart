@@ -14,6 +14,7 @@ import 'package:buylog/providers/return_controller.dart';
 import 'package:buylog/providers/warranty_controller.dart';
 import 'package:buylog/screens/bill_validity_screen.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
+import 'package:buylog/screens/invoice_detail_screen.dart';
 import 'package:buylog/screens/invoice_organizer_screen.dart';
 import 'package:buylog/screens/monthly_history_screen.dart';
 import 'package:buylog/screens/payment_details_screen.dart';
@@ -23,6 +24,7 @@ import 'package:buylog/screens/return_record_screen.dart';
 import 'package:buylog/screens/summary_screen.dart';
 import 'package:buylog/screens/warranty_record_screen.dart';
 import 'package:buylog/utils/bill_validator.dart';
+import 'package:buylog/utils/invoice_inspector.dart';
 import 'package:buylog/utils/invoice_organizer.dart';
 import 'package:buylog/utils/purchase_summary_builder.dart';
 import 'package:buylog/utils/receipt_formatter.dart';
@@ -724,5 +726,75 @@ void main() {
     expect(find.text('Copy summary'), findsOneWidget);
     expect(find.text('Category breakdown'), findsOneWidget);
     expect(find.text('Top stores'), findsOneWidget);
+  });
+
+  test('InvoiceInspector checks completeness and online order metadata', () {
+    final complete = PurchaseRecord(
+      id: '123456',
+      itemName: 'Air Purifier',
+      storeName: 'CleanAir',
+      category: 'Household',
+      quantity: 1,
+      unitPrice: 120.0,
+      purchaseDate: DateTime(2026, 12, 31),
+      isOnline: true,
+      platform: 'Amazon',
+      orderId: 'AMZ-001',
+      trackingStatus: 'Delivered',
+      notes: '2-year warranty included',
+    );
+
+    final completeReport = InvoiceInspector.inspect(
+      complete,
+      hasWarrantyLink: true,
+      hasPaymentLink: true,
+    );
+    expect(completeReport.completenessPercent, 100);
+    expect(completeReport.readinessLabel, 'Complete');
+    expect(completeReport.mathMatches, isTrue);
+    expect(completeReport.hasWarrantyLink, isTrue);
+    expect(completeReport.buildPlainText(), contains('BUYLOG INVOICE INSPECTION'));
+
+    final missingOnline = PurchaseRecord(
+      id: '654321',
+      itemName: 'Mouse Pad',
+      storeName: 'DeskCo',
+      category: 'Electronics',
+      quantity: 1,
+      unitPrice: 15.0,
+      purchaseDate: DateTime(2026, 12, 30),
+      isOnline: true,
+    );
+    final partialReport = InvoiceInspector.inspect(missingOnline);
+    expect(partialReport.missingCount, 3);
+    expect(partialReport.completenessPercent, lessThan(100));
+  });
+
+  testWidgets('Invoice detail screen renders readiness and field checks',
+      (tester) async {
+    final record = PurchaseRecord(
+      id: '777888',
+      itemName: 'Desk Chair',
+      storeName: 'OfficePlus',
+      category: 'Household',
+      quantity: 1,
+      unitPrice: 150.0,
+      purchaseDate: DateTime(2026, 12, 27),
+      notes: 'Invoice checked at counter',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: InvoiceDetailScreen(
+          record: record,
+          hasPaymentLink: true,
+        ),
+      ),
+    );
+
+    expect(find.text('Invoice Details'), findsOneWidget);
+    expect(find.text('BL-20261227-777888'), findsOneWidget);
+    expect(find.text('Status: Complete (100%)'), findsOneWidget);
+    expect(find.text('Field-by-field check'), findsOneWidget);
   });
 }
