@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d7a1f2a] - 2026-12-31 15:18:54 IST
+
+- **Progression**: `1e94b0c` --> `d7a1f2a`
+- **Old Commit Hash**: `1e94b0c`
+- **New Commit Hash**: `d7a1f2a`
+- **Timestamp (IST)**: `2026-12-31 15:18:54 IST`
+- **Commit Message**: `feat(complaints): add formal customer complaint letter builder`
+
+### Progression Summary
+Added ComplaintLetterBuilder with issue categories, requested resolutions, configurable response windows, and automatic purchase/order reference formatting.
+Built ComplaintLetterScreen with receipt pre-fill, live draft preview, and clipboard copy action.
+Linked ComplaintLetterScreen from DashboardScreen and PurchaseReceiptScreen.
+Added unit and widget tests for ComplaintLetterBuilder and ComplaintLetterScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [ecb279f] - 2026-12-31 15:16:34 IST
 
 - **Progression**: `b3ff9ff` --> `ecb279f`
