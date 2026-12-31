@@ -20,6 +20,8 @@ class WarrantyRecordScreen extends StatefulWidget {
   State<WarrantyRecordScreen> createState() => _WarrantyRecordScreenState();
 }
 
+enum _WarrantyFilter { all, active, expiringSoon, expired }
+
 class _WarrantyRecordScreenState extends State<WarrantyRecordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _itemController = TextEditingController();
@@ -34,6 +36,26 @@ class _WarrantyRecordScreenState extends State<WarrantyRecordScreen> {
   int _durationMonths = 12;
   bool _isSaving = false;
   WarrantyRecord? _latestGenerated;
+  _WarrantyFilter _filter = _WarrantyFilter.all;
+
+  List<WarrantyRecord> _filteredRecords(List<WarrantyRecord> records) {
+    switch (_filter) {
+      case _WarrantyFilter.active:
+        return records
+            .where((r) => r.status() == WarrantyStatus.active)
+            .toList();
+      case _WarrantyFilter.expiringSoon:
+        return records
+            .where((r) => r.status() == WarrantyStatus.expiringSoon)
+            .toList();
+      case _WarrantyFilter.expired:
+        return records
+            .where((r) => r.status() == WarrantyStatus.expired)
+            .toList();
+      case _WarrantyFilter.all:
+        return records;
+    }
+  }
 
   @override
   void initState() {
@@ -140,9 +162,64 @@ class _WarrantyRecordScreenState extends State<WarrantyRecordScreen> {
       body: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) {
+          final active = _controller.activeCount();
+          final expiring = _controller.expiringSoonCount();
+          final expired = _controller.expiredCount();
+          final visibleRecords = _filteredRecords(_controller.records);
+
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
             children: [
+              if (_controller.records.isNotEmpty) ...[
+                Card(
+                  color: colors.secondaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        Column(
+                          children: [
+                            Text(
+                              '$active',
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: colors.primary,
+                              ),
+                            ),
+                            const Text('Active'),
+                          ],
+                        ),
+                        Column(
+                          children: [
+                            Text(
+                              '$expiring',
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: colors.tertiary,
+                              ),
+                            ),
+                            const Text('Expiring'),
+                          ],
+                        ),
+                        Column(
+                          children: [
+                            Text(
+                              '$expired',
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: colors.error,
+                              ),
+                            ),
+                            const Text('Expired'),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               Form(
                 key: _formKey,
                 child: Card(
@@ -300,6 +377,44 @@ class _WarrantyRecordScreenState extends State<WarrantyRecordScreen> {
                     ?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
+              if (_controller.records.isNotEmpty) ...[
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      ChoiceChip(
+                        label: Text('All (${_controller.records.length})'),
+                        selected: _filter == _WarrantyFilter.all,
+                        onSelected: (_) =>
+                            setState(() => _filter = _WarrantyFilter.all),
+                      ),
+                      const SizedBox(width: 8),
+                      ChoiceChip(
+                        label: Text('Active ($active)'),
+                        selected: _filter == _WarrantyFilter.active,
+                        onSelected: (_) =>
+                            setState(() => _filter = _WarrantyFilter.active),
+                      ),
+                      const SizedBox(width: 8),
+                      ChoiceChip(
+                        label: Text('Expiring ($expiring)'),
+                        selected: _filter == _WarrantyFilter.expiringSoon,
+                        onSelected: (_) => setState(
+                          () => _filter = _WarrantyFilter.expiringSoon,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ChoiceChip(
+                        label: Text('Expired ($expired)'),
+                        selected: _filter == _WarrantyFilter.expired,
+                        onSelected: (_) =>
+                            setState(() => _filter = _WarrantyFilter.expired),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               if (_controller.records.isEmpty)
                 Card(
                   child: Padding(
@@ -311,11 +426,23 @@ class _WarrantyRecordScreenState extends State<WarrantyRecordScreen> {
                     ),
                   ),
                 )
+              else if (visibleRecords.isEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(
+                      'No warranties match the selected period filter.',
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: colors.onSurfaceVariant),
+                    ),
+                  ),
+                )
               else
-                ..._controller.records.map((record) {
+                ...visibleRecords.map((record) {
                   final status = record.status();
                   final color = _statusColor(colors, status);
                   final remaining = record.daysRemaining();
+                  final progress = record.elapsedProgress();
                   final remainingText = remaining < 0
                       ? 'Expired ${remaining.abs()} days ago'
                       : '$remaining days left';
@@ -358,6 +485,22 @@ class _WarrantyRecordScreenState extends State<WarrantyRecordScreen> {
                               'Expires ${ReceiptFormatter.formatDate(record.expiryDate)} ($remainingText)',
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: LinearProgressIndicator(
+                                value: progress,
+                                minHeight: 6,
+                                color: color,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${(progress * 100).round()}% of ${record.durationMonths}-month period elapsed',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colors.onSurfaceVariant,
                               ),
                             ),
                             if (record.serialNumber.isNotEmpty)

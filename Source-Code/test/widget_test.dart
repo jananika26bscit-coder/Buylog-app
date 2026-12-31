@@ -872,4 +872,21 @@ void main() {
     expect(find.text('Product Liability Rules'), findsOneWidget);
     expect(find.text('E-Commerce & Distance Selling'), findsOneWidget);
   });
+
+  test('WarrantyRecord tracks elapsed warranty period progress', () {
+    final warranty = WarrantyRecord(
+      id: '900010',
+      itemName: 'Refrigerator',
+      storeName: 'CoolAppliances',
+      purchaseDate: DateTime(2026, 1, 1),
+      durationMonths: 12,
+    );
+
+    expect(warranty.elapsedProgress(referenceDate: DateTime(2026, 1, 1)), 0.0);
+    expect(
+      warranty.elapsedProgress(referenceDate: DateTime(2026, 7, 2)),
+      closeTo(0.5, 0.02),
+    );
+    expect(warranty.elapsedProgress(referenceDate: DateTime(2027, 6, 1)), 1.0);
+  });
 }

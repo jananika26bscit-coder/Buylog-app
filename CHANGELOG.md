@@ -4,6 +4,22 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [Prompt 16] - 2026-12-31 15:23:30 IST
+
+- **Progression**: `407c9e3` --> `feat(warranty)` (bundled changelog entry to match 40-commit plan)
+- **Commit Message**: `feat(warranty): add period progress bars and expiry filters`
+
+### Progression Summary
+Added totalDurationDays and elapsedProgress helpers to WarrantyRecord for tracking how much of a warranty period has elapsed.
+Enhanced WarrantyRecordScreen with a live Active/Expiring/Expired summary banner, status filter chips, and per-warranty progress bars.
+Added a unit test for elapsed warranty period progress; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [Prompt 15] - 2026-12-31 15:21:00 IST
 
 - **Progression**: `29499be` --> `feat(laws)` (bundled changelog entry to match 40-commit plan)

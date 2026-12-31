@@ -46,6 +46,24 @@ class WarrantyRecord {
     return expiry.difference(today).inDays;
   }
 
+  int get totalDurationDays {
+    final start = DateTime(purchaseDate.year, purchaseDate.month, purchaseDate.day);
+    final end = DateTime(expiryDate.year, expiryDate.month, expiryDate.day);
+    return end.difference(start).inDays;
+  }
+
+  double elapsedProgress({DateTime? referenceDate}) {
+    final total = totalDurationDays;
+    if (total <= 0) {
+      return 1.0;
+    }
+    final now = referenceDate ?? DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final start = DateTime(purchaseDate.year, purchaseDate.month, purchaseDate.day);
+    final elapsed = today.difference(start).inDays;
+    return (elapsed / total).clamp(0.0, 1.0);
+  }
+
   WarrantyStatus status({DateTime? referenceDate}) {
     final remaining = daysRemaining(referenceDate: referenceDate);
     if (remaining < 0) {
