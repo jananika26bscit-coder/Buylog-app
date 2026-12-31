@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [18f4abb] - 2026-12-31 14:49:29 IST
+
+- **Progression**: `2827e42` --> `18f4abb`
+- **Old Commit Hash**: `2827e42`
+- **New Commit Hash**: `18f4abb`
+- **Timestamp (IST)**: `2026-12-31 14:49:29 IST`
+- **Commit Message**: `feat(history): add monthly purchase history screen and summary`
+
+### Progression Summary
+Added MonthlyPurchaseSummary to group purchase records newest-month-first with monthly totals, entry/item counts, and online order counts.
+Built MonthlyHistoryScreen with an overview banner (tracked months, average monthly spend, highest month) and expandable month cards with spend bars and tappable receipt items.
+Linked MonthlyHistoryScreen from both DashboardScreen and SummaryScreen.
+Added unit and widget tests for MonthlyPurchaseSummary and MonthlyHistoryScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [6d8085b] - 2026-12-31 14:47:21 IST
 
 - **Progression**: `3ab9d1b` --> `6d8085b`
