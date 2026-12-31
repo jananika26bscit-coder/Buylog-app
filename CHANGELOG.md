@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [add93a2] - 2026-12-31 15:14:02 IST
+
+- **Progression**: `1c8718a` --> `add93a2`
+- **Old Commit Hash**: `1c8718a`
+- **New Commit Hash**: `add93a2`
+- **Timestamp (IST)**: `2026-12-31 15:14:02 IST`
+- **Commit Message**: `feat(summary): add purchase summary report generator and breakdowns`
+
+### Progression Summary
+Added PurchaseSummaryBuilder and PurchaseSummaryReport to compute spend totals, online vs. in-store splits, highest/lowest entries, category shares, top stores, and a plain-text summary report.
+Updated SummaryScreen with report preview dialog, clipboard copy action, spend highlights, category breakdown progress bars, and top stores list.
+Added unit and widget tests for PurchaseSummaryBuilder and SummaryScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [db89c9b] - 2026-12-31 15:11:17 IST
 
 - **Progression**: `d56345b` --> `db89c9b`
