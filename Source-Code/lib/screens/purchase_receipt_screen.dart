@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/purchase_record.dart';
 import '../utils/receipt_formatter.dart';
 import 'bill_validity_screen.dart';
+import 'warranty_record_screen.dart';
 
 class PurchaseReceiptScreen extends StatelessWidget {
   const PurchaseReceiptScreen({super.key, required this.record});
@@ -232,6 +233,19 @@ class PurchaseReceiptScreen extends StatelessWidget {
             },
             icon: const Icon(Icons.verified_outlined),
             label: const Text('Check bill validity'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      WarrantyRecordScreen(initialPurchase: record),
+                ),
+              );
+            },
+            icon: const Icon(Icons.workspace_premium_outlined),
+            label: const Text('Generate warranty record'),
           ),
         ],
       ),

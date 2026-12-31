@@ -1,21 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/purchase_book_controller.dart';
+import '../providers/warranty_controller.dart';
 import 'bill_validity_screen.dart';
 import 'consumer_rights_screen.dart';
 import 'invoice_organizer_screen.dart';
 import 'monthly_history_screen.dart';
 import 'purchase_receipt_screen.dart';
+import 'warranty_record_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
     super.key,
     required this.controller,
+    this.warrantyController,
     required this.onAddPurchase,
     required this.onViewRecords,
   });
 
   final PurchaseBookController controller;
+  final WarrantyController? warrantyController;
   final VoidCallback onAddPurchase;
   final VoidCallback onViewRecords;
 
@@ -152,6 +156,33 @@ class DashboardScreen extends StatelessWidget {
                       MaterialPageRoute<void>(
                         builder: (_) =>
                             InvoiceOrganizerScreen(controller: controller),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: colors.primaryContainer,
+                    foregroundColor: colors.onPrimaryContainer,
+                    child: const Icon(Icons.workspace_premium_outlined),
+                  ),
+                  title: const Text(
+                    'Warranty records',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Generate certificates, serial numbers, and expiry alerts',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => WarrantyRecordScreen(
+                          controller: warrantyController,
+                        ),
                       ),
                     );
                   },

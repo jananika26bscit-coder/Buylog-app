@@ -5,12 +5,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:buylog/app.dart';
 import 'package:buylog/models/monthly_summary.dart';
 import 'package:buylog/models/purchase_record.dart';
+import 'package:buylog/models/warranty_record.dart';
 import 'package:buylog/providers/purchase_book_controller.dart';
+import 'package:buylog/providers/warranty_controller.dart';
 import 'package:buylog/screens/bill_validity_screen.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
 import 'package:buylog/screens/invoice_organizer_screen.dart';
 import 'package:buylog/screens/monthly_history_screen.dart';
 import 'package:buylog/screens/purchase_receipt_screen.dart';
+import 'package:buylog/screens/warranty_record_screen.dart';
 import 'package:buylog/utils/bill_validator.dart';
 import 'package:buylog/utils/invoice_organizer.dart';
 import 'package:buylog/utils/receipt_formatter.dart';
@@ -417,5 +420,93 @@ void main() {
     expect(find.text('2 invoices in 2 folders'), findsOneWidget);
     expect(find.text('Household'), findsOneWidget);
     expect(find.text('Electronics'), findsOneWidget);
+  });
+
+  test('WarrantyRecord calculates expiry, status, and plain text', () {
+    final warranty = WarrantyRecord(
+      id: '30000123456',
+      purchaseId: '10',
+      itemName: 'Smart TV',
+      storeName: 'ElectroWorld',
+      purchaseDate: DateTime(2024, 1, 31),
+      durationMonths: 1,
+      serialNumber: 'SN-TV-99',
+      providerName: 'BrandCare',
+      termsNotes: 'Parts and labor',
+    );
+
+    // 2024 is a leap year -> Jan 31 + 1 month clamps to Feb 29.
+    expect(warranty.expiryDate, DateTime(2024, 2, 29));
+    expect(warranty.warrantyCode, 'WR-20240131-123456');
+    expect(
+      warranty.status(referenceDate: DateTime(2024, 1, 15)),
+      WarrantyStatus.active,
+    );
+    expect(
+      warranty.status(referenceDate: DateTime(2024, 2, 10)),
+      WarrantyStatus.expiringSoon,
+    );
+    expect(
+      warranty.status(referenceDate: DateTime(2024, 3, 5)),
+      WarrantyStatus.expired,
+    );
+
+    final decoded = WarrantyRecord.fromJson(warranty.toJson());
+    expect(decoded.serialNumber, 'SN-TV-99');
+    expect(decoded.durationMonths, 1);
+
+    final cert = warranty.buildPlainText(referenceDate: DateTime(2024, 2, 10));
+    expect(cert, contains('BUYLOG WARRANTY RECORD'));
+    expect(cert, contains('SN-TV-99'));
+    expect(cert, contains('Expiring Soon'));
+  });
+
+  test('WarrantyController saves and counts warranties', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final controller = WarrantyController();
+    final record = WarrantyRecord(
+      id: '400001',
+      purchaseId: 'p-1',
+      itemName: 'Microwave',
+      storeName: 'KitchenHub',
+      purchaseDate: DateTime(2026, 12, 1),
+      durationMonths: 12,
+    );
+
+    await controller.addRecord(record);
+    expect(controller.records.length, 1);
+    expect(controller.findForPurchase('p-1')?.itemName, 'Microwave');
+    expect(
+      controller.activeCount(referenceDate: DateTime(2026, 12, 31)),
+      1,
+    );
+  });
+
+  testWidgets('Warranty record screen prefills from purchase record',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final purchase = PurchaseRecord(
+      id: '500001',
+      itemName: 'Laptop',
+      storeName: 'TechPlaza',
+      category: 'Electronics',
+      quantity: 1,
+      unitPrice: 999.0,
+      purchaseDate: DateTime(2026, 12, 20),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: WarrantyRecordScreen(
+          controller: WarrantyController(),
+          initialPurchase: purchase,
+        ),
+      ),
+    );
+
+    expect(find.text('Warranty Records'), findsOneWidget);
+    expect(find.text('Laptop'), findsOneWidget);
+    expect(find.text('TechPlaza'), findsOneWidget);
+    expect(find.text('Saved warranties (0)'), findsOneWidget);
   });
 }
