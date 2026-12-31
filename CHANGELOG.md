@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [1a43b86] - 2026-12-31 14:54:46 IST
+
+- **Progression**: `9795389` --> `1a43b86`
+- **Old Commit Hash**: `9795389`
+- **New Commit Hash**: `1a43b86`
+- **Timestamp (IST)**: `2026-12-31 14:54:46 IST`
+- **Commit Message**: `feat(invoices): add shopping invoice organizer with search and folders`
+
+### Progression Summary
+Added InvoiceOrganizer to search across item, store, category, platform, order ID, notes, and invoice number, sort by date or amount, and group invoices by Category, Store, Month, or Channel.
+Built InvoiceOrganizerScreen with search bar, grouping chips, sort menu, expandable folder cards, and tappable rows that open PurchaseReceiptScreen.
+Linked InvoiceOrganizerScreen from DashboardScreen and added a quick folder action button to the RecordBookScreen app bar.
+Added unit and widget tests for InvoiceOrganizer and InvoiceOrganizerScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [213c2c7] - 2026-12-31 14:52:00 IST
 
 - **Progression**: `5f19a65` --> `213c2c7`
