@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [db89c9b] - 2026-12-31 15:11:17 IST
+
+- **Progression**: `d56345b` --> `db89c9b`
+- **Old Commit Hash**: `d56345b`
+- **New Commit Hash**: `db89c9b`
+- **Timestamp (IST)**: `2026-12-31 15:11:17 IST`
+- **Commit Message**: `feat(payments): store masked digital payment details`
+
+### Progression Summary
+Added PaymentDetail model storing only non-sensitive metadata (method, provider, masked reference, transaction/UTR ID, amount, date, status) with payment codes (PM-YYYYMMDD-XXXXXX) and plain-text output.
+Added PaymentStorageService (SharedPreferences) and PaymentController tracking totalPaid, pendingCount, and methodBreakdown with add/delete.
+Built PaymentDetailsScreen with a privacy notice, summary banner, receipt pre-fill, and saved payment list; wired into app.dart, DashboardScreen, and PurchaseReceiptScreen.
+Added unit and widget tests for PaymentDetail, PaymentController, and PaymentDetailsScreen; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [701b898] - 2026-12-31 15:02:57 IST
 
 - **Progression**: `9363160` --> `701b898`
