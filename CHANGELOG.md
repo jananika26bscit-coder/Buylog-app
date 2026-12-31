@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e449a54] - 2026-12-31 14:57:37 IST
+
+- **Progression**: `3dc643a` --> `e449a54`
+- **Old Commit Hash**: `3dc643a`
+- **New Commit Hash**: `e449a54`
+- **Timestamp (IST)**: `2026-12-31 14:57:37 IST`
+- **Commit Message**: `feat(warranty): add warranty record generator and tracker`
+
+### Progression Summary
+Added WarrantyRecord with month-end/leap-year-safe expiry calculation, status helpers (Active, Expiring Soon, Expired), warranty codes (WR-YYYYMMDD-XXXXXX), JSON serialization, and plain-text certificate output.
+Added WarrantyStorageService (SharedPreferences) and WarrantyController with active/expiring/expired counts and purchase lookup.
+Built WarrantyRecordScreen supporting pre-fill from receipts, certificate generation/copying, and saved warranty management; wired it into app.dart, DashboardScreen, and PurchaseReceiptScreen.
+Added unit and widget tests covering leap-year expiry math, controller tracking, and pre-filled UI; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [1a43b86] - 2026-12-31 14:54:46 IST
 
 - **Progression**: `9795389` --> `1a43b86`
