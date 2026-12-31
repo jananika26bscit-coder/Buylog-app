@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/purchase_record.dart';
 import '../utils/receipt_formatter.dart';
 import 'bill_validity_screen.dart';
+import 'payment_details_screen.dart';
 import 'return_record_screen.dart';
 import 'warranty_record_screen.dart';
 
@@ -259,6 +260,19 @@ class PurchaseReceiptScreen extends StatelessWidget {
             },
             icon: const Icon(Icons.assignment_return_outlined),
             label: const Text('Create return record'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      PaymentDetailsScreen(initialPurchase: record),
+                ),
+              );
+            },
+            icon: const Icon(Icons.payments_outlined),
+            label: const Text('Store payment details'),
           ),
         ],
       ),

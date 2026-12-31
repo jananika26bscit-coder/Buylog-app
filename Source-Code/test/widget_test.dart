@@ -4,9 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:buylog/app.dart';
 import 'package:buylog/models/monthly_summary.dart';
+import 'package:buylog/models/payment_detail.dart';
 import 'package:buylog/models/purchase_record.dart';
 import 'package:buylog/models/return_record.dart';
 import 'package:buylog/models/warranty_record.dart';
+import 'package:buylog/providers/payment_controller.dart';
 import 'package:buylog/providers/purchase_book_controller.dart';
 import 'package:buylog/providers/return_controller.dart';
 import 'package:buylog/providers/warranty_controller.dart';
@@ -14,6 +16,7 @@ import 'package:buylog/screens/bill_validity_screen.dart';
 import 'package:buylog/screens/consumer_rights_screen.dart';
 import 'package:buylog/screens/invoice_organizer_screen.dart';
 import 'package:buylog/screens/monthly_history_screen.dart';
+import 'package:buylog/screens/payment_details_screen.dart';
 import 'package:buylog/screens/purchase_receipt_screen.dart';
 import 'package:buylog/screens/refund_policies_screen.dart';
 import 'package:buylog/screens/return_record_screen.dart';
@@ -588,5 +591,60 @@ void main() {
     expect(find.text('Jacket'), findsOneWidget);
     expect(find.text('WearWell'), findsOneWidget);
     expect(find.text('65.00'), findsOneWidget);
+  });
+
+  test('PaymentDetail serializes safely and controller aggregates spend',
+      () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final payment = PaymentDetail(
+      id: '80000123456',
+      purchaseId: 'p-22',
+      itemName: 'Monitor',
+      method: 'UPI',
+      provider: 'GPay',
+      maskedReference: '**** 7890',
+      transactionId: 'UTR1234567',
+      amount: 199.99,
+      paymentDate: DateTime(2026, 12, 31),
+    );
+
+    expect(payment.paymentCode, 'PM-20261231-123456');
+    final decoded = PaymentDetail.fromJson(payment.toJson());
+    expect(decoded.maskedReference, '**** 7890');
+    expect(decoded.transactionId, 'UTR1234567');
+
+    final controller = PaymentController();
+    await controller.addRecord(payment);
+    expect(controller.totalPaid, 199.99);
+    expect(controller.methodBreakdown['UPI'], 199.99);
+    expect(controller.pendingCount, 0);
+  });
+
+  testWidgets('Payment details screen shows privacy notice and prefill',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final purchase = PurchaseRecord(
+      id: '900001',
+      itemName: 'Power Bank',
+      storeName: 'ChargeHub',
+      category: 'Electronics',
+      quantity: 1,
+      unitPrice: 30.0,
+      purchaseDate: DateTime(2026, 12, 28),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PaymentDetailsScreen(
+          controller: PaymentController(),
+          initialPurchase: purchase,
+        ),
+      ),
+    );
+
+    expect(find.text('Digital Payment Details'), findsOneWidget);
+    expect(find.textContaining('Never enter full card numbers'), findsOneWidget);
+    expect(find.text('Power Bank'), findsOneWidget);
+    expect(find.text('30.00'), findsOneWidget);
   });
 }

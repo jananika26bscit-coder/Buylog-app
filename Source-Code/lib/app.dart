@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'providers/payment_controller.dart';
 import 'providers/purchase_book_controller.dart';
 import 'providers/return_controller.dart';
 import 'providers/warranty_controller.dart';
@@ -21,6 +22,7 @@ class _BuyLogAppState extends State<BuyLogApp> {
   late final PurchaseBookController _controller;
   late final WarrantyController _warrantyController;
   late final ReturnController _returnController;
+  late final PaymentController _paymentController;
   int _selectedIndex = 0;
 
   @override
@@ -29,6 +31,7 @@ class _BuyLogAppState extends State<BuyLogApp> {
     _controller = PurchaseBookController()..loadRecords();
     _warrantyController = WarrantyController()..loadRecords();
     _returnController = ReturnController()..loadRecords();
+    _paymentController = PaymentController()..loadRecords();
   }
 
   @override
@@ -36,6 +39,7 @@ class _BuyLogAppState extends State<BuyLogApp> {
     _controller.dispose();
     _warrantyController.dispose();
     _returnController.dispose();
+    _paymentController.dispose();
     super.dispose();
   }
 
@@ -50,6 +54,7 @@ class _BuyLogAppState extends State<BuyLogApp> {
         controller: _controller,
         warrantyController: _warrantyController,
         returnController: _returnController,
+        paymentController: _paymentController,
         onAddPurchase: () => _openTab(2),
         onViewRecords: () => _openTab(1),
       ),
