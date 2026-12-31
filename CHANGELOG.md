@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6d8085b] - 2026-12-31 14:47:21 IST
+
+- **Progression**: `3ab9d1b` --> `6d8085b`
+- **Old Commit Hash**: `3ab9d1b`
+- **New Commit Hash**: `6d8085b`
+- **Timestamp (IST)**: `2026-12-31 14:47:21 IST`
+- **Commit Message**: `feat(online): add online purchase tracking and delivery filters`
+
+### Progression Summary
+Extended PurchaseRecord with backward-compatible online purchase fields (isOnline, platform, orderId, trackingStatus) and delivery status helpers.
+Added online spend/pending-delivery metrics and updateRecord to PurchaseBookController, plus Online spend and Pending online deliveries cards on SummaryScreen.
+Updated AddPurchaseScreen with an online order toggle, RecordBookScreen with All/Online/In-store filter chips and status updates, and receipts with online metadata.
+Added unit and widget tests for backward compatibility, controller tracking, and online receipt output; Flutter SDK is not installed so tests were not run.
+
+### Keylogger Report
+Log files exist in setup/keylogger/Windows/logs/, and their contents were not read.
+No log files were staged or committed.
+
+---
+
 ## [3fb9075] - 2026-12-31 14:45:02 IST
 
 - **Progression**: `4b89a76` --> `3fb9075`
